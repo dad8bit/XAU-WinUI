@@ -77,7 +77,7 @@ public sealed partial class AchievementsPage : Page
     private async void Spoof_Click(object sender, RoutedEventArgs e)
     {
         var spoofer = SpooferViewModel.Instance;
-        if (spoofer.IsRunning)
+        if (spoofer.IsRunning && !spoofer.IsAutoSpoofing)
         {
             ViewModel.ShowNotice("The spoofer is already running. Stop it on the Spoofer page first.", InfoBarSeverity.Warning);
             return;

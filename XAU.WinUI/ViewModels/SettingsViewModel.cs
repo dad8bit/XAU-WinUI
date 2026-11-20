@@ -25,6 +25,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] private bool _unlockAllEnabled;
     [ObservableProperty] private bool _fakeSignatureEnabled;
+    [ObservableProperty] private bool _autoSpooferEnabled;
     [ObservableProperty] private bool _regionOverride;
     [ObservableProperty] private bool _privacyMode;
     [ObservableProperty] private bool _enableDiagnosticsLog;
@@ -112,6 +113,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         _loading = true;
         UnlockAllEnabled = S.UnlockAllEnabled;
         FakeSignatureEnabled = S.FakeSignatureEnabled;
+        AutoSpooferEnabled = S.AutoSpooferEnabled;
         RegionOverride = S.RegionOverride;
         PrivacyMode = S.PrivacyMode;
         EnableDiagnosticsLog = S.EnableDiagnosticsLog;
@@ -123,6 +125,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnFakeSignatureEnabledChanged(bool value) =>
         Apply(nameof(XAUSettings.FakeSignatureEnabled), () => S.FakeSignatureEnabled = value);
+
+    partial void OnAutoSpooferEnabledChanged(bool value) =>
+        Apply(nameof(XAUSettings.AutoSpooferEnabled), () => S.AutoSpooferEnabled = value);
 
     partial void OnRegionOverrideChanged(bool value) =>
         Apply(nameof(XAUSettings.RegionOverride), () =>

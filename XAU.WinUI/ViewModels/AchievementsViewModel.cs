@@ -281,6 +281,11 @@ public sealed partial class AchievementsViewModel : ObservableObject
             ApplyFilter();
             OnPropertyChanged(nameof(HasGame));
             OnPropertyChanged(nameof(CanUnlockAll));
+
+            // With the auto-spoofer on, opening a game starts (or re-targets) a background spoof,
+            // just like the WPF app. A manual spoof always keeps priority.
+            if (HasGame && Session.IsSignedIn && SettingsStore.Settings.AutoSpooferEnabled)
+                _ = SpooferViewModel.Instance.AutoSpoofAsync(TitleId);
         }
     }
 

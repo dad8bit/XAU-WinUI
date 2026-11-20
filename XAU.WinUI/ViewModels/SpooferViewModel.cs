@@ -29,6 +29,12 @@ public sealed partial class SpooferViewModel : ObservableObject
     private bool _stoppingHeartbeat;
     private string _runXuid = string.Empty;
 
+    // Auto-spoofer: the current run was started automatically (by opening a game with the
+    // auto-spoofer on) rather than by the Start button. A manual run always wins; an auto run
+    // re-targets when you open a different game.
+    private bool _isAuto;
+    private string _autoTitleId = string.Empty;
+
     private SpooferViewModel()
     {
         ResetGameInfo();
@@ -65,6 +71,11 @@ public sealed partial class SpooferViewModel : ObservableObject
 
     public bool IsIdle => !IsRunning;
 
+    /// <summary>True while a run started by the auto-spoofer (not the Start button) is active.</summary>
+    public bool IsAutoSpoofing => IsRunning && _isAuto;
+
+    private string Verb => _isAuto ? "Auto-spoofing" : "Spoofing";
+
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
 
     // ---------------------------------------------------------------- start / stop
@@ -81,14 +92,49 @@ public sealed partial class SpooferViewModel : ObservableObject
             return;
         }
 
+        _isAuto = false;
         await StartAsync();
     }
 
-    /// <summary>Starts spoofing <paramref name="titleId"/> unless something is already running.</summary>
+    /// <summary>
+    /// Manually spoofs <paramref name="titleId"/> (the "Spoof this game" button). Takes over an
+    /// auto-spoof run, but leaves an existing manual run alone.
+    /// </summary>
     public async Task StartForAsync(string titleId)
     {
+        if (_stoppingHeartbeat)
+            return;
+        if (_run is not null && !_isAuto)
+            return; // a manual run is already active
+        if (_run is not null && _isAuto)
+            await StopAsync();
         if (_run is not null || _stoppingHeartbeat)
             return;
+        _isAuto = false;
+        TitleIdInput = titleId;
+        await StartAsync();
+    }
+
+    /// <summary>
+    /// Auto-spoofer entry point: called when a game is opened with the auto-spoofer enabled.
+    /// Starts a background spoof of <paramref name="titleId"/>, re-targeting a previous auto run,
+    /// but never overriding a manual run (which always takes priority, as in the WPF app).
+    /// </summary>
+    public async Task AutoSpoofAsync(string titleId)
+    {
+        if (_stoppingHeartbeat || !Session.IsSignedIn)
+            return;
+        if (_run is not null && !_isAuto)
+            return; // manual spoof wins
+        if (_run is not null && _isAuto && _autoTitleId == titleId)
+            return; // already auto-spoofing this game
+        if (_run is not null && _isAuto)
+            await StopAsync(); // switch to the newly opened game
+        if (_run is not null || _stoppingHeartbeat)
+            return;
+
+        _isAuto = true;
+        _autoTitleId = titleId;
         TitleIdInput = titleId;
         await StartAsync();
     }
@@ -100,6 +146,7 @@ public sealed partial class SpooferViewModel : ObservableObject
         run.Cancel();
         _run = null;
         _heartbeatStarted = false;
+        _autoTitleId = string.Empty;
         IsRunning = false;
         StatusText = "Spoofing not started";
         ResetGameInfo();
@@ -163,7 +210,7 @@ public sealed partial class SpooferViewModel : ObservableObject
 
             ShowGameInfo(title, stats);
             _heartbeatStarted = true;
-            StatusText = $"Spoofing {title.Name}";
+            StatusText = $"{Verb} {title.Name}";
             DiagLog.Write($"[SPOOF] starting spoof loop: titleId={titleId} name={title.Name}");
             await RunHeartbeatLoopAsync(run, titleId, title.Name);
         }
@@ -268,7 +315,7 @@ public sealed partial class SpooferViewModel : ObservableObject
 
                 if (!IsCurrent(run))
                     break;
-                StatusText = $"Spoofing {titleName} for {watch.Elapsed:hh\\:mm\\:ss}";
+                StatusText = $"{Verb} {titleName} for {watch.Elapsed:hh\\:mm\\:ss}";
                 await Task.Delay(TimeSpan.FromSeconds(1), run.Token);
             }
         }
@@ -313,6 +360,7 @@ public sealed partial class SpooferViewModel : ObservableObject
         run.Cancel();
         _run = null;
         _heartbeatStarted = false;
+        _autoTitleId = string.Empty;
         IsRunning = false;
         StatusText = status;
         if (error is not null)

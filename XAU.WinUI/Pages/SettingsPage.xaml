@@ -65,6 +65,20 @@
                               IsOn="{x:Bind ViewModel.FakeSignatureEnabled, Mode=TwoWay}" />
             </Grid>
 
+            <Grid Style="{StaticResource Card}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Auto-spoofer" />
+                    <TextBlock Style="{StaticResource CardHint}"
+                               Text="When you open a game on the Achievements page, start spoofing its presence in the background automatically. Manual spoofing always takes priority." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" MinWidth="0"
+                              IsOn="{x:Bind ViewModel.AutoSpooferEnabled, Mode=TwoWay}" />
+            </Grid>
+
             <!-- Events -->
             <TextBlock Text="Events" Style="{StaticResource SectionHeader}" />
 
@@ -221,7 +235,7 @@
                     <TextBlock Style="{StaticResource CardHint}" IsTextSelectionEnabled="True"
                                Text="{x:Bind ViewModel.SettingsPath}" />
                     <TextBlock Style="{StaticResource CardHint}"
-                               Text="Not here yet: Microsoft-account sign-in, automatic events-token refresh, auto-spoofer, Xbox app auto-launch, API server. Use the WPF app for those." />
+                               Text="Not here yet: Microsoft-account sign-in, automatic events-token refresh, Xbox app auto-launch, API server. Use the WPF app for those." />
                 </StackPanel>
                 <Button Grid.Column="1" Content="Open settings folder" VerticalAlignment="Center"
                         Command="{x:Bind ViewModel.OpenSettingsFolderCommand}" />

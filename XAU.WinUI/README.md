@@ -51,7 +51,7 @@ dotnet publish XAU.WinUI -c Release
 - [x] Event-based achievements: unlock one at a time using the Events data; partial and unsupported titles are flagged; missing Events data can be downloaded
 - [x] Games: grid of your played titles with search and a platform/incomplete filter, click a game to open it in Achievements (shares the one title-list fetch with the game pickers)
 - [x] Stats: profile header (gamerpic, gamerscore, tier, followers) plus library totals and a platform breakdown computed from the shared title history. WPF never implemented its Stats page (blank grid), so this is new.
-- [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI`
-- [ ] Auto-spoofer
+- [x] Auto-spoofer: with the Settings toggle on, opening a game on the Achievements page starts a background spoof of it and re-targets as you open other games; a manual spoof always keeps priority. Status shows as "Auto-spoofing …" on the Spoofer page.
+- [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI` (deprioritised — OAuth presence has limitations)
 - [ ] Automatic events-token refresh (WPF's "auto grab"), automatic Events data update check on startup
 - [ ] Info, Debug pages, HTTP server, title-search database
