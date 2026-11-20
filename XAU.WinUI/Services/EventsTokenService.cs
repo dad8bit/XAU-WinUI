@@ -123,6 +123,7 @@ public sealed partial class EventsTokenService : ObservableObject
         IsRefreshing = true;
         RefreshMessage = "Launching Solitaire and watching its network traffic. Flipping a card speeds this up. This can take up to two minutes.";
         _userCancelled = false;
+        IsSolitaireMissing = false;
         _refreshCts = new CancellationTokenSource(CaptureTimeout);
         var cancel = _refreshCts.Token;
         try
@@ -154,6 +155,12 @@ public sealed partial class EventsTokenService : ObservableObject
         catch (OperationCanceledException)
         {
             RefreshMessage = _userCancelled ? "Cancelled." : "Timed out before a token was found.";
+            return false;
+        }
+        catch (SolitaireMissingException ex)
+        {
+            IsSolitaireMissing = true;
+            RefreshMessage = ex.Message;
             return false;
         }
         catch (Exception ex)
@@ -256,6 +263,35 @@ public sealed partial class EventsTokenService : ObservableObject
         }
     }
 
+    private const string SolitairePackageFamily = "Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe";
+
+    /// <summary>Microsoft Store page for Microsoft Solitaire Collection.</summary>
+    private const string SolitaireStoreUri = "ms-windows-store://pdp/?productid=9WZDNCRFHWD2";
+
+    private sealed class SolitaireMissingException : Exception
+    {
+        public SolitaireMissingException() : base(SolitaireCapture.NotInstalledMessage)
+        {
+        }
+    }
+
+    [ObservableProperty]
+    private bool _isSolitaireMissing;
+
+    /// <summary>Opens Solitaire's Microsoft Store page. Returns an error message, or null.</summary>
+    public static string? OpenSolitaireInStore()
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo { FileName = SolitaireStoreUri, UseShellExecute = true });
+            return null;
+        }
+        catch (Exception ex)
+        {
+            return $"Couldn't open the Microsoft Store: {ex.Message}";
+        }
+    }
+
     /// <summary>Port of HomeViewModel.GrabEventsTokenFromSolitaire (WPF).</summary>
     private static class SolitaireCapture
     {
@@ -278,6 +314,28 @@ public sealed partial class EventsTokenService : ObservableObject
 
         private static bool SolitaireRunning() => Process.GetProcessesByName(ProcessNames.Solitaire).Length > 0;
 
+        public const string NotInstalledMessage =
+            "Microsoft Solitaire Collection isn't installed. XAU reads the events token from its traffic, so install it from the Microsoft Store (it's free), open it once and sign in with this Xbox account, then try again.";
+
+        /// <summary>
+        /// True when Solitaire is installed for this user. If the check itself fails, assume it
+        /// is and let the launch report the problem.
+        /// </summary>
+        public static bool SolitaireInstalled()
+        {
+            try
+            {
+                var packages = new global::Windows.Management.Deployment.PackageManager()
+                    .FindPackagesForUser(string.Empty, SolitairePackageFamily);
+                return packages.Any();
+            }
+            catch (Exception ex)
+            {
+                LegacyHome.EventsLog($"[WINUI] Solitaire install check failed: {ex.GetType().Name}");
+                return true;
+            }
+        }
+
         private static string? GrabCore(CancellationToken cancel)
         {
             bool alreadyRunning = SolitaireRunning();
@@ -285,6 +343,8 @@ public sealed partial class EventsTokenService : ObservableObject
             string? method = null;
             bool traceRunning = false;
             LegacyHome.EventsLog($"[WINUI] Solitaire already running: {alreadyRunning}");
+            if (!alreadyRunning && !SolitaireInstalled())
+                throw new SolitaireMissingException();
             try
             {
                 cancel.ThrowIfCancellationRequested();
@@ -297,7 +357,14 @@ public sealed partial class EventsTokenService : ObservableObject
 
                 if (!alreadyRunning)
                 {
-                    Process.Start(new ProcessStartInfo { UseShellExecute = true, FileName = AppLaunchUris.Solitaire });
+                    try
+                    {
+                        Process.Start(new ProcessStartInfo { UseShellExecute = true, FileName = AppLaunchUris.Solitaire });
+                    }
+                    catch (Win32Exception ex) when (ex.NativeErrorCode == 2) // ERROR_FILE_NOT_FOUND
+                    {
+                        throw new SolitaireMissingException();
+                    }
                     launchedByUs = true;
                     for (int i = 0; i < 15 && !SolitaireRunning(); i++)
                     {

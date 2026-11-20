@@ -114,7 +114,13 @@
 
                 <InfoBar Grid.Row="1" Grid.ColumnSpan="2" IsClosable="False" Severity="Informational"
                          Message="{x:Bind ViewModel.EventsToken.RefreshMessage, Mode=OneWay}"
-                         IsOpen="{x:Bind ViewModel.EventsToken.HasRefreshMessage, Mode=OneWay}" />
+                         IsOpen="{x:Bind ViewModel.EventsToken.HasRefreshMessage, Mode=OneWay}">
+                    <InfoBar.ActionButton>
+                        <Button Content="Get Solitaire from the Store"
+                                Visibility="{x:Bind ViewModel.EventsToken.IsSolitaireMissing, Mode=OneWay}"
+                                Command="{x:Bind ViewModel.OpenSolitaireInStoreCommand}" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
             </Grid>
 
             <Grid Style="{StaticResource Card}" RowSpacing="10">

@@ -49,6 +49,13 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void CancelEventsTokenRefresh() => EventsToken.CancelRefresh();
 
+    [RelayCommand]
+    private void OpenSolitaireInStore()
+    {
+        if (EventsTokenService.OpenSolitaireInStore() is { } problem)
+            Error = problem;
+    }
+
     [ObservableProperty] private string _eventsDataStatus = string.Empty;
 
     [ObservableProperty]
