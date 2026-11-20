@@ -16,10 +16,18 @@ public sealed partial class AchievementsPage : Page
         InitializeComponent();
     }
 
-    protected override void OnNavigatedTo(NavigationEventArgs e)
+    protected override async void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
         ViewModel.OnNavigatedTo();
+
+        // Opened from the Games page? Load that title.
+        if (ViewModel.TakePendingLoad() is { } titleId)
+        {
+            TitleIdBox.Text = titleId;
+            Picker.ShowGame(GameLibrary.Current.NameOf(titleId) ?? string.Empty);
+            await ViewModel.LoadAsync(titleId);
+        }
     }
 
     private async void Picker_GameChosen(object? sender, GameChoice game)

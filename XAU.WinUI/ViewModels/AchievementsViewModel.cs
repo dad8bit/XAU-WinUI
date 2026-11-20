@@ -91,6 +91,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
     private string _serviceConfigId = string.Empty;
     private string _scidTitleId = string.Empty;
     private string _loadedXuid = string.Empty;
+    private string? _pendingTitleId;
 
     // Event-based titles: what Data.json says about the loaded title.
     private EventsSupport _eventsSupport = EventsSupport.Unsupported;
@@ -178,6 +179,17 @@ public sealed partial class AchievementsViewModel : ObservableObject
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
     partial void OnFilterIndexChanged(int value) => ApplyFilter();
+
+    /// <summary>Queues a title to load the next time the Achievements page is shown (from the Games page).</summary>
+    public void RequestLoad(string titleId) => _pendingTitleId = titleId;
+
+    /// <summary>Returns and clears a title queued by <see cref="RequestLoad"/>.</summary>
+    public string? TakePendingLoad()
+    {
+        var titleId = _pendingTitleId;
+        _pendingTitleId = null;
+        return titleId;
+    }
 
     /// <summary>Refreshes settings-driven state and clears a game loaded for a different account.</summary>
     public void OnNavigatedTo()

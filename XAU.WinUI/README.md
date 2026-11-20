@@ -49,7 +49,7 @@ dotnet publish XAU.WinUI -c Release
 - [x] Settings: Unlock all, fake signature, Force English, privacy mode, diagnostics log
 - [x] Events token: cached token from settings.json, status, created/expires, manual refresh (needs admin), "Restart as administrator"
 - [x] Event-based achievements: unlock one at a time using the Events data; partial and unsupported titles are flagged; missing Events data can be downloaded
-- [ ] Games page (title history grid, open a game in Achievements)
+- [x] Games: grid of your played titles with search and a platform/incomplete filter, click a game to open it in Achievements (shares the one title-list fetch with the game pickers)
 - [ ] Stats page
 - [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI`
 - [ ] Auto-spoofer

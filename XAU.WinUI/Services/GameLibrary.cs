@@ -17,6 +17,7 @@ public sealed class GameLibrary
     public static GameLibrary Current { get; } = new();
 
     private List<GameChoice> _games = new();
+    private IReadOnlyList<Title> _titles = Array.Empty<Title>();
     private string _loadedForXuid = string.Empty;
     private Task? _loading;
 
@@ -25,6 +26,12 @@ public sealed class GameLibrary
     }
 
     public IReadOnlyList<GameChoice> Games => _games;
+
+    /// <summary>The full title objects from the last load (image, gamerscore, progress, devices).</summary>
+    public IReadOnlyList<Title> Titles => _titles;
+
+    /// <summary>Raised on the thread that finishes a load, after <see cref="Titles"/> is updated.</summary>
+    public event EventHandler? Changed;
 
     /// <summary>Loads the list if the signed-in account changed since the last load.</summary>
     public Task EnsureLoadedAsync()
@@ -35,6 +42,17 @@ public sealed class GameLibrary
         if (_loadedForXuid == session.Xuid)
             return _loading ?? Task.CompletedTask;
 
+        _loadedForXuid = session.Xuid;
+        _loading = LoadAsync(session.Xuid);
+        return _loading;
+    }
+
+    /// <summary>Re-fetches the signed-in account's games even if they're already loaded.</summary>
+    public Task ReloadAsync()
+    {
+        var session = Session.Current;
+        if (!session.IsSignedIn)
+            return Task.CompletedTask;
         _loadedForXuid = session.Xuid;
         _loading = LoadAsync(session.Xuid);
         return _loading;
@@ -57,18 +75,23 @@ public sealed class GameLibrary
             var list = await Session.Current.Api.GetGamesListAsync(xuid);
             if (xuid != _loadedForXuid)
                 return; // account changed while loading
-            _games = list?.Titles
+            var titles = list?.Titles
                 .Where(t => !string.IsNullOrWhiteSpace(t.TitleId) && !string.IsNullOrWhiteSpace(t.Name))
+                .ToList() ?? new List<Title>();
+            _titles = titles;
+            _games = titles
                 .Select(t => new GameChoice(t.Name!, t.TitleId!))
                 .DistinctBy(g => g.TitleId)
                 .OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase)
-                .ToList() ?? new List<GameChoice>();
+                .ToList();
+            Changed?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception ex)
         {
             if (xuid == _loadedForXuid)
                 _loadedForXuid = string.Empty; // allow a retry next time
             DiagLog.Write($"[WINUI] games list failed: {ex.GetType().Name}: {ex.Message}");
+            Changed?.Invoke(this, EventArgs.Empty);
         }
     }
 }

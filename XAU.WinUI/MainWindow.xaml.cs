@@ -30,11 +30,27 @@ public sealed partial class MainWindow : Window
     /// <summary>Switches to the Settings page, keeping the navigation selection in sync.</summary>
     public void ShowSettings() => Nav.SelectedItem = Nav.SettingsItem;
 
+    /// <summary>Switches to the Achievements page, keeping the navigation selection in sync.</summary>
+    public void ShowAchievements() => SelectNav("achievements");
+
+    private void SelectNav(string tag)
+    {
+        foreach (var item in Nav.MenuItems.OfType<NavigationViewItem>())
+        {
+            if (item.Tag as string == tag)
+            {
+                Nav.SelectedItem = item;
+                return;
+            }
+        }
+    }
+
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
         var tag = args.IsSettingsSelected ? "settings" : (args.SelectedItem as NavigationViewItem)?.Tag as string;
         Type page = tag switch
         {
+            "games" => typeof(GamesPage),
             "achievements" => typeof(AchievementsPage),
             "spoofer" => typeof(SpooferPage),
             "settings" => typeof(SettingsPage),
