@@ -43,8 +43,25 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public bool OAuthSavedInWpf => SettingsStore.SavedOAuthLogin;
 
+    /// <summary>Events token state; the Settings page binds to it directly.</summary>
+    public EventsTokenService EventsToken => EventsTokenService.Current;
+
+    [RelayCommand]
+    private void CancelEventsTokenRefresh() => EventsToken.CancelRefresh();
+
+    [RelayCommand]
+    private void RestartAsAdmin()
+    {
+        string? problem = EventsTokenService.StartElevatedCopy();
+        if (problem is null)
+            Microsoft.UI.Xaml.Application.Current.Exit();
+        else
+            Error = problem;
+    }
+
     public void Reload()
     {
+        EventsToken.Refresh();
         _loading = true;
         UnlockAllEnabled = S.UnlockAllEnabled;
         FakeSignatureEnabled = S.FakeSignatureEnabled;

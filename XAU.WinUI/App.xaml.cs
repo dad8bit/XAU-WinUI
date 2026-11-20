@@ -15,6 +15,7 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         SettingsStore.Load();
+        EventsTokenService.Current.LoadFromSettings();
         _window = new MainWindow();
         _window.Activate();
     }

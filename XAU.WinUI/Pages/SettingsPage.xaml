@@ -65,6 +65,58 @@
                               IsOn="{x:Bind ViewModel.FakeSignatureEnabled, Mode=TwoWay}" />
             </Grid>
 
+            <!-- Events -->
+            <TextBlock Text="Events" Style="{StaticResource SectionHeader}" />
+
+            <InfoBar IsOpen="{x:Bind ViewModel.EventsToken.IsNotElevated}" IsClosable="False" Severity="Warning"
+                     Title="Administrator rights needed"
+                     Message="Getting an events token reads a network trace, which Windows only allows for administrators. A saved token still works without it.">
+                <InfoBar.ActionButton>
+                    <Button Content="Restart as administrator" Command="{x:Bind ViewModel.RestartAsAdminCommand}" />
+                </InfoBar.ActionButton>
+            </InfoBar>
+
+            <Grid Style="{StaticResource Card}" RowSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock>
+                        <Run Text="Events token: " />
+                        <Run Text="{x:Bind ViewModel.EventsToken.StatusText, Mode=OneWay}" FontWeight="SemiBold" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource CardHint}"
+                               Text="Needed to unlock event-based achievements. XAU gets it from Microsoft Solitaire Collection, which it opens and closes for you. Tokens last about 23 hours." />
+                    <TextBlock Style="{StaticResource CardHint}">
+                        <Run Text="Created " />
+                        <Run Text="{x:Bind ViewModel.EventsToken.CreatedText, Mode=OneWay}" />
+                        <Run Text="  ·  Expires " />
+                        <Run Text="{x:Bind ViewModel.EventsToken.ExpiresText, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <ProgressRing Width="18" Height="18" IsActive="{x:Bind ViewModel.EventsToken.IsRefreshing, Mode=OneWay}" />
+                    <Button Content="Cancel"
+                            Visibility="{x:Bind ViewModel.EventsToken.IsRefreshing, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.CancelEventsTokenRefreshCommand}" />
+                    <Button Content="Refresh token" Style="{StaticResource AccentButtonStyle}"
+                            IsEnabled="{x:Bind ViewModel.EventsToken.CanRefresh, Mode=OneWay}"
+                            Click="RefreshEventsToken_Click"
+                            ToolTipService.ToolTip="Needs administrator rights and a signed-in account" />
+                </StackPanel>
+
+                <InfoBar Grid.Row="1" Grid.ColumnSpan="2" IsClosable="False" Severity="Informational"
+                         Message="{x:Bind ViewModel.EventsToken.RefreshMessage, Mode=OneWay}"
+                         IsOpen="{x:Bind ViewModel.EventsToken.HasRefreshMessage, Mode=OneWay}" />
+            </Grid>
+
             <!-- General -->
             <TextBlock Text="General" Style="{StaticResource SectionHeader}" />
 
@@ -134,7 +186,7 @@
                     <TextBlock Style="{StaticResource CardHint}" IsTextSelectionEnabled="True"
                                Text="{x:Bind ViewModel.SettingsPath}" />
                     <TextBlock Style="{StaticResource CardHint}"
-                               Text="Not here yet: Microsoft-account sign-in, events token, auto-spoofer, Xbox app auto-launch, API server. Use the WPF app for those." />
+                               Text="Not here yet: Microsoft-account sign-in, automatic events-token refresh, auto-spoofer, Xbox app auto-launch, API server. Use the WPF app for those." />
                 </StackPanel>
                 <Button Grid.Column="1" Content="Open settings folder" VerticalAlignment="Center"
                         Command="{x:Bind ViewModel.OpenSettingsFolderCommand}" />

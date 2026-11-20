@@ -18,4 +18,7 @@ public sealed partial class SettingsPage : Page
         base.OnNavigatedTo(e);
         ViewModel.Reload();
     }
+
+    private async void RefreshEventsToken_Click(object sender, Microsoft.UI.Xaml.RoutedEventArgs e) =>
+        await ViewModel.EventsToken.RefreshTokenAsync();
 }
