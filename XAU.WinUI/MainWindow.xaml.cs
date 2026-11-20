@@ -53,6 +53,7 @@ public sealed partial class MainWindow : Window
             "games" => typeof(GamesPage),
             "achievements" => typeof(AchievementsPage),
             "spoofer" => typeof(SpooferPage),
+            "stats" => typeof(StatsPage),
             "settings" => typeof(SettingsPage),
             _ => typeof(HomePage),
         };

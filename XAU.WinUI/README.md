@@ -50,7 +50,7 @@ dotnet publish XAU.WinUI -c Release
 - [x] Events token: cached token from settings.json, status, created/expires, manual refresh (needs admin), "Restart as administrator"
 - [x] Event-based achievements: unlock one at a time using the Events data; partial and unsupported titles are flagged; missing Events data can be downloaded
 - [x] Games: grid of your played titles with search and a platform/incomplete filter, click a game to open it in Achievements (shares the one title-list fetch with the game pickers)
-- [ ] Stats page
+- [x] Stats: profile header (gamerpic, gamerscore, tier, followers) plus library totals and a platform breakdown computed from the shared title history. WPF never implemented its Stats page (blank grid), so this is new.
 - [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI`
 - [ ] Auto-spoofer
 - [ ] Automatic events-token refresh (WPF's "auto grab"), automatic Events data update check on startup
