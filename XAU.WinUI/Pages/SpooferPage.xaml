@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="XAU.WinUI.Pages.SpooferPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:XAU.WinUI.Controls"
+    NavigationCacheMode="Required">
+
+    <ScrollViewer>
+        <StackPanel Padding="36,24" Spacing="16" MaxWidth="1000" HorizontalAlignment="Left">
+            <TextBlock Text="Spoofer" Style="{StaticResource TitleTextBlockStyle}" />
+
+            <InfoBar Severity="Warning" IsClosable="False"
+                     Title="Not signed in"
+                     Message="Sign in on the Home page before spoofing."
+                     IsOpen="{x:Bind Session.IsSignedOut, Mode=OneWay}" />
+
+            <InfoBar Severity="Error" Title="Couldn't start"
+                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                     IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                     CloseButtonClick="ErrorBar_CloseButtonClick" />
+
+            <!-- Pick the game -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="200" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <controls:GamePicker GameChosen="Picker_GameChosen"
+                                     IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
+
+                <TextBox Grid.Column="1"
+                         Header="Title ID"
+                         PlaceholderText="e.g. 2131196662"
+                         Text="{x:Bind ViewModel.TitleIdInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}" />
+
+                <Button Grid.Column="2"
+                        VerticalAlignment="Bottom"
+                        MinWidth="140"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Content="{x:Bind ViewModel.ButtonText, Mode=OneWay}"
+                        Command="{x:Bind ViewModel.ToggleCommand}" />
+            </Grid>
+
+            <!-- Live status: the line that glitched in the WPF build -->
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <ProgressRing Width="16" Height="16"
+                              IsActive="{x:Bind ViewModel.IsRunning, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
+                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                           VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- Game card -->
+            <Border Padding="16" CornerRadius="8"
+                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1">
+                <Grid ColumnSpacing="20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="180" Height="180" CornerRadius="6" VerticalAlignment="Top">
+                        <Image Stretch="UniformToFill">
+                            <Image.Source>
+                                <BitmapImage UriSource="{x:Bind ViewModel.GameImage, Mode=OneWay}"
+                                             DecodePixelWidth="360" />
+                            </Image.Source>
+                        </Image>
+                    </Border>
+
+                    <Grid Grid.Column="1" ColumnSpacing="16" RowSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.ColumnSpan="2" Margin="0,0,0,6"
+                                   Style="{StaticResource SubtitleTextBlockStyle}"
+                                   TextWrapping="WrapWholeWords"
+                                   Text="{x:Bind ViewModel.GameName, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="1" Text="Title ID" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" IsTextSelectionEnabled="True" Text="{x:Bind ViewModel.GameTitleId, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="2" Text="PFN" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" IsTextSelectionEnabled="True" TextWrapping="Wrap" Text="{x:Bind ViewModel.GamePfn, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="3" Text="Type" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{x:Bind ViewModel.GameType, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="4" Text="Game Pass" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="{x:Bind ViewModel.GamePass, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="5" Text="Devices" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="5" Grid.Column="1" Text="{x:Bind ViewModel.GameDevices, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="6" Text="Gamerscore" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="6" Grid.Column="1" Text="{x:Bind ViewModel.GameGamerscore, Mode=OneWay}" />
+
+                        <TextBlock Grid.Row="7" Text="Time played" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <TextBlock Grid.Row="7" Grid.Column="1" Text="{x:Bind ViewModel.GameTimePlayed, Mode=OneWay}" />
+                    </Grid>
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

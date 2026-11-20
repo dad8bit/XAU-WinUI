@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WinUI 3 front end for XAU.
+
+    The core (models, Xbox REST client, token scanner, presence spoofer, memory reader,
+    XboxAuthNet) is NOT copied: it is compiled straight from ..\XAU via linked files, so
+    upstream fixes to the core flow in with a normal merge. The few places where that core
+    reaches into the WPF app (HomeViewModel statics, the WinForms login window) are satisfied
+    by Compat\LegacyShims.cs.
+
+    Build (Windows only - WinUI's XAML compiler does not run elsewhere):
+      dotnet build XAU.WinUI -c Debug
+      dotnet publish XAU.WinUI -c Release   (self-contained folder in bin\Release\...\publish)
+  -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>XAU.WinUI</RootNamespace>
+    <AssemblyName>XAU.WinUI</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\XAU\cirno.ico</ApplicationIcon>
+    <Platforms>x64</Platforms>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <UseWinUI>true</UseWinUI>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Unpackaged, self-contained: a plain folder with an .exe, no MSIX, no certificate. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+
+    <!-- The linked core predates nullable-clean code; keep its warnings out of our way. -->
+    <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS8629;NU1603</NoWarn>
+
+    <Version>26.11.11</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.*" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.*" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.11.61" />
+  </ItemGroup>
+
+  <!-- Shared core, compiled from the WPF project's folders (unchanged files). -->
+  <ItemGroup>
+    <Compile Include="..\XAU\Models\**\*.cs" Link="Core\Models\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\XAU\Networking\**\*.cs" Link="Core\Networking\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\XAU\Services\Spoofer\**\*.cs" Link="Core\Services\Spoofer\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\XAU\Util\**\*.cs"
+             Exclude="..\XAU\Util\XboxAuthNet\Platforms\**;..\XAU\Util\XboxAuthNet\obj\**;..\XAU\Util\XboxAuthNet\bin\**;..\XAU\Util\XboxAuthNet\PlatformManager.cs"
+             Link="Core\Util\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\XAU\Assets\cirno.png" Link="Assets\cirno.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\XAU\cirno.ico" Link="Assets\cirno.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

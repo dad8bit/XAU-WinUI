@@ -1,0 +1,120 @@
+using System.Diagnostics;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using XAU.Util.Logging;
+using XAU.WinUI.Services;
+
+namespace XAU.WinUI.ViewModels;
+
+/// <summary>
+/// The settings the WinUI build uses. Each toggle saves its own key to the shared
+/// settings.json as soon as it changes.
+/// </summary>
+public sealed partial class SettingsViewModel : ObservableObject
+{
+    public static SettingsViewModel Instance { get; } = new();
+
+    private bool _loading;
+
+    private SettingsViewModel()
+    {
+        Reload();
+    }
+
+    private static XAUSettings S => SettingsStore.Settings;
+
+    [ObservableProperty] private bool _unlockAllEnabled;
+    [ObservableProperty] private bool _fakeSignatureEnabled;
+    [ObservableProperty] private bool _regionOverride;
+    [ObservableProperty] private bool _privacyMode;
+    [ObservableProperty] private bool _enableDiagnosticsLog;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasError))]
+    private string _error = string.Empty;
+
+    public bool HasError => !string.IsNullOrEmpty(Error);
+
+    public string SettingsPath => SettingsStore.FilePath;
+
+    public string LogPath => DiagLog.LogPath;
+
+    public string Version => typeof(SettingsViewModel).Assembly.GetName().Version?.ToString(3) ?? "?";
+
+    public bool OAuthSavedInWpf => SettingsStore.SavedOAuthLogin;
+
+    public void Reload()
+    {
+        _loading = true;
+        UnlockAllEnabled = S.UnlockAllEnabled;
+        FakeSignatureEnabled = S.FakeSignatureEnabled;
+        RegionOverride = S.RegionOverride;
+        PrivacyMode = S.PrivacyMode;
+        EnableDiagnosticsLog = S.EnableDiagnosticsLog;
+        _loading = false;
+    }
+
+    partial void OnUnlockAllEnabledChanged(bool value) =>
+        Apply(nameof(XAUSettings.UnlockAllEnabled), () => S.UnlockAllEnabled = value);
+
+    partial void OnFakeSignatureEnabledChanged(bool value) =>
+        Apply(nameof(XAUSettings.FakeSignatureEnabled), () => S.FakeSignatureEnabled = value);
+
+    partial void OnRegionOverrideChanged(bool value) =>
+        Apply(nameof(XAUSettings.RegionOverride), () =>
+        {
+            S.RegionOverride = value;
+            Session.Current.ResetApi(); // the REST client picks its language when created
+        });
+
+    partial void OnPrivacyModeChanged(bool value) =>
+        Apply(nameof(XAUSettings.PrivacyMode), () =>
+        {
+            S.PrivacyMode = value;
+            Session.Current.RefreshPrivacy();
+        });
+
+    partial void OnEnableDiagnosticsLogChanged(bool value) =>
+        Apply(nameof(XAUSettings.EnableDiagnosticsLog), () =>
+        {
+            S.EnableDiagnosticsLog = value;
+            DiagLog.Enabled = value;
+        });
+
+    private void Apply(string key, Action change)
+    {
+        if (_loading)
+            return;
+        change();
+        try
+        {
+            SettingsStore.Save(key);
+            Error = string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Error = $"Couldn't save settings: {ex.Message}";
+        }
+    }
+
+    [RelayCommand]
+    private void OpenSettingsFolder() => OpenFolder(Path.GetDirectoryName(SettingsStore.FilePath));
+
+    [RelayCommand]
+    private void OpenLogFolder() => OpenFolder(Path.GetDirectoryName(DiagLog.LogPath));
+
+    private void OpenFolder(string? folder)
+    {
+        if (string.IsNullOrEmpty(folder))
+            return;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Error = $"Couldn't open {folder}: {ex.Message}";
+        }
+    }
+}

@@ -1,0 +1,40 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using XAU.WinUI.Pages;
+using XAU.WinUI.ViewModels;
+
+namespace XAU.WinUI;
+
+public sealed partial class MainWindow : Window
+{
+    public MainWindow()
+    {
+        InitializeComponent();
+
+        ExtendsContentIntoTitleBar = true;
+        SetTitleBar(AppTitleBar);
+
+        string icon = Path.Combine(AppContext.BaseDirectory, "Assets", "cirno.ico");
+        if (File.Exists(icon))
+            AppWindow.SetIcon(icon);
+        AppWindow.Resize(new global::Windows.Graphics.SizeInt32(1200, 800));
+
+        Closed += (_, _) => SpooferViewModel.Instance.StopOnExit();
+
+        Nav.SelectedItem = Nav.MenuItems[0];
+    }
+
+    private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
+    {
+        var tag = args.IsSettingsSelected ? "settings" : (args.SelectedItem as NavigationViewItem)?.Tag as string;
+        Type page = tag switch
+        {
+            "achievements" => typeof(AchievementsPage),
+            "spoofer" => typeof(SpooferPage),
+            "settings" => typeof(SettingsPage),
+            _ => typeof(HomePage),
+        };
+        if (ContentFrame.CurrentSourcePageType != page)
+            ContentFrame.Navigate(page);
+    }
+}
