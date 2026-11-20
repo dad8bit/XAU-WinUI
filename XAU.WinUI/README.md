@@ -8,7 +8,13 @@ You need the .NET 9 SDK. Visual Studio isn't required.
 
 ```powershell
 dotnet build XAU.WinUI -c Debug
-.\XAU.WinUI\bin\x64\Debug\net9.0-windows10.0.19041.0\win-x64\XAU.WinUI.exe
+.\XAU.WinUI\bin\Debug\net9.0-windows10.0.19041.0\win-x64\XAU.WinUI.exe
+```
+
+Tests for the UI-free logic (they link those files, since xunit can't reference the WinUI app):
+
+```powershell
+dotnet test XAU.WinUI.Tests
 ```
 
 To get a self-contained folder you can copy anywhere, publish a Release build:
@@ -24,6 +30,15 @@ dotnet publish XAU.WinUI -c Release
 - **`Services/Session.cs`** handles sign-in. It reads the token from the running Xbox app's memory, the same way the CLI and the WPF memory-scan login do.
 - **`ViewModels/SpooferViewModel.cs`** is a port of the WPF spoofer loop. Heartbeats go out every 5 minutes. On a 401 it re-signs in once; on a 403, or after 3 failures in a row, it stops.
 - **`settings.json`** (`Documents\XAU`) is shared with the WPF app. Saving only rewrites the keys this build changed and keeps everything else. The OAuth flag is never written.
+- **Event-based achievements** use three files:
+  - `Services/EventsTokenService.cs` holds the events token. It reuses the token the WPF app caches in `settings.json` (`CachedEventsToken` / `EventsTokenObtainedAt` / `EventsUserHash`), with the same 23-hour expiry and same-account check. Refreshing runs the WPF flow: launch Solitaire, capture an ETW network trace, extract the ticket. That needs administrator rights, so Settings offers "Restart as administrator".
+  - `Services/EventsUnlocker.cs` reads `Documents\XAU\Events` (`Data.json` plus one `{titleId}.json` template per game), sends the unlock event, and downloads or updates the Events data, keeping the old files in `Events\Backup`.
+  - `Services/EventsLogic.cs` holds the pure rules (Replace / RangeInt / RangeFloat / LDAP timestamp, then REPLACETIME / REPLACESEQ / REPLACEXUID, plus the token policy). It's covered by `XAU.WinUI.Tests`.
+
+  Differences from WPF:
+  - Numbers and times are written with the invariant culture. WPF used the Windows locale, which produces invalid JSON on comma-decimal systems.
+  - Achievements whose rules XAU doesn't know (such as `Loop`), or whose filled-in template isn't valid JSON, are shown as not unlockable, with the reason. WPF only failed when you clicked them.
+  - The shared REST client doesn't report whether Xbox accepted an event (it only logs the status to `events_debug.log`), so the app says "sent", not "unlocked".
 
 ## Ported so far
 
@@ -32,7 +47,11 @@ dotnet publish XAU.WinUI -c Release
 - [x] Spoofer: game search from your title history, title ID entry, start/stop, game card
 - [x] Achievements: load a game, search and filter, unlock one, unlock all (only when "Unlock all" is switched on in Settings, as in WPF), and "Spoof this game". Xbox 360 titles are read-only.
 - [x] Settings: Unlock all, fake signature, Force English, privacy mode, diagnostics log
+- [x] Events token: cached token from settings.json, status, created/expires, manual refresh (needs admin), "Restart as administrator"
+- [x] Event-based achievements: unlock one at a time using the Events data; partial and unsupported titles are flagged; missing Events data can be downloaded
+- [ ] Games page (title history grid, open a game in Achievements)
+- [ ] Stats page
 - [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI`
-- [ ] Event-based achievements (events token and Events data)
-- [ ] Games, Stats, Info, Debug pages
-- [ ] Auto-spoofer, HTTP server, title-search database, events
+- [ ] Auto-spoofer
+- [ ] Automatic events-token refresh (WPF's "auto grab"), automatic Events data update check on startup
+- [ ] Info, Debug pages, HTTP server, title-search database

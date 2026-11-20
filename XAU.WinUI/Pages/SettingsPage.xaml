@@ -117,6 +117,35 @@
                          IsOpen="{x:Bind ViewModel.EventsToken.HasRefreshMessage, Mode=OneWay}" />
             </Grid>
 
+            <Grid Style="{StaticResource Card}" RowSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Spacing="2">
+                    <TextBlock>
+                        <Run Text="Events data: " />
+                        <Run Text="{x:Bind ViewModel.EventsDataStatus, Mode=OneWay}" FontWeight="SemiBold" />
+                    </TextBlock>
+                    <TextBlock Style="{StaticResource CardHint}"
+                               Text="Which event-based games XAU supports and how to unlock them. Shared with the WPF app; the old files are kept in a Backup folder when updating." />
+                    <TextBlock Style="{StaticResource CardHint}" IsTextSelectionEnabled="True"
+                               Text="{x:Bind ViewModel.EventsFolder}" />
+                </StackPanel>
+
+                <Button Grid.Column="1" Content="Check for updates" VerticalAlignment="Center"
+                        Command="{x:Bind ViewModel.UpdateEventsDataCommand}" />
+
+                <InfoBar Grid.Row="1" Grid.ColumnSpan="2" IsClosable="False" Severity="Informational"
+                         Message="{x:Bind ViewModel.EventsDataMessage, Mode=OneWay}"
+                         IsOpen="{x:Bind ViewModel.HasEventsDataMessage, Mode=OneWay}" />
+            </Grid>
+
             <!-- General -->
             <TextBlock Text="General" Style="{StaticResource SectionHeader}" />
 

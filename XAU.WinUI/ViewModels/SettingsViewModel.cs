@@ -49,6 +49,45 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void CancelEventsTokenRefresh() => EventsToken.CancelRefresh();
 
+    [ObservableProperty] private string _eventsDataStatus = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasEventsDataMessage))]
+    private string _eventsDataMessage = string.Empty;
+
+    public bool HasEventsDataMessage => !string.IsNullOrEmpty(EventsDataMessage);
+
+    public string EventsFolder => EventsUnlocker.Folder;
+
+    private void RefreshEventsDataStatus()
+    {
+        var data = EventsUnlocker.Current;
+        EventsDataStatus = !data.HasData
+            ? "Not downloaded"
+            : data.SupportedTitleCount is not { } count
+                ? "Installed, but Data.json can't be read"
+                : data.DataPublishedAt is { } at
+                    ? $"{count} supported games · published {at.ToLocalTime():d}"
+                    : $"{count} supported games";
+    }
+
+    [RelayCommand]
+    private async Task UpdateEventsDataAsync()
+    {
+        EventsDataMessage = "Checking for new Events data...";
+        try
+        {
+            bool updated = await EventsUnlocker.Current.UpdateDataAsync(force: false);
+            EventsDataMessage = updated ? "Downloaded the latest Events data." : "The Events data is already up to date.";
+        }
+        catch (Exception ex)
+        {
+            DiagLog.Write($"[WINUI] events data update failed: {ex.GetType().Name}: {ex.Message}");
+            EventsDataMessage = $"Couldn't update the Events data: {ex.Message}";
+        }
+        RefreshEventsDataStatus();
+    }
+
     [RelayCommand]
     private void RestartAsAdmin()
     {
@@ -62,6 +101,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public void Reload()
     {
         EventsToken.Refresh();
+        RefreshEventsDataStatus();
         _loading = true;
         UnlockAllEnabled = S.UnlockAllEnabled;
         FakeSignatureEnabled = S.FakeSignatureEnabled;

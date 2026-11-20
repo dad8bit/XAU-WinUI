@@ -28,14 +28,42 @@ public sealed class EventsTitleRules
     /// <summary>Achievement ID to its ordered replacement rules.</summary>
     public IReadOnlyDictionary<string, JObject> Achievements { get; }
 
+    private readonly Dictionary<string, string> _brokenWithTemplate = new(StringComparer.Ordinal);
+
     /// <summary>
     /// Null when the achievement can be unlocked; otherwise why not. An achievement is only
-    /// unlockable when it is in the title's Achievements map and every rule is one XAU knows.
+    /// unlockable when it is in the title's Achievements map, every rule is one XAU knows, and
+    /// (after <see cref="CheckAgainst"/>) filling in the template produces valid JSON.
     /// </summary>
     public string? WhyNotUnlockable(string achievementId) =>
-        Achievements.TryGetValue(achievementId, out var rules)
-            ? EventsRequestBuilder.FindUnsupportedRule(rules)
-            : "XAU has no event data for this achievement.";
+        !Achievements.TryGetValue(achievementId, out var rules)
+            ? "XAU has no event data for this achievement."
+            : EventsRequestBuilder.FindUnsupportedRule(rules)
+              ?? _brokenWithTemplate.GetValueOrDefault(achievementId);
+
+    /// <summary>
+    /// Fills the template in for every achievement once (with placeholder values) and remembers
+    /// which ones can't produce a valid event, so they're flagged on load instead of failing
+    /// when clicked. Returns this for chaining.
+    /// </summary>
+    public EventsTitleRules CheckAgainst(string template)
+    {
+        _brokenWithTemplate.Clear();
+        foreach (var (id, rules) in Achievements)
+        {
+            if (EventsRequestBuilder.FindUnsupportedRule(rules) is not null)
+                continue;
+            try
+            {
+                EventsRequestBuilder.Build(template, rules, "0", DateTime.UtcNow, new Random(0));
+            }
+            catch (EventsDataException)
+            {
+                _brokenWithTemplate[id] = "XAU's Events data for this achievement is broken (it doesn't produce a valid event).";
+            }
+        }
+        return this;
+    }
 }
 
 /// <summary>

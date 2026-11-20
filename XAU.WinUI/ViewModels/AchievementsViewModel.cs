@@ -23,6 +23,14 @@ public sealed partial class AchievementItem : ObservableObject
     /// <summary>Title-based achievements can be unlocked with a plain API call.</summary>
     public bool IsTitleBased { get; init; }
 
+    /// <summary>Event-based achievement that XAU's Events data knows how to unlock.</summary>
+    public bool IsEventUnlockable { get; init; }
+
+    /// <summary>Why a locked event-based achievement can't be unlocked; empty otherwise.</summary>
+    public string Note { get; init; } = string.Empty;
+
+    public bool HasNote => Note.Length > 0;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanUnlock))]
     [NotifyPropertyChangedFor(nameof(IsLocked))]
@@ -37,7 +45,7 @@ public sealed partial class AchievementItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanUnlock))]
     private bool _isWorking;
 
-    public bool CanUnlock => !IsUnlocked && IsTitleBased && !IsWorking;
+    public bool CanUnlock => !IsUnlocked && (IsTitleBased || IsEventUnlockable) && !IsWorking;
 
     public bool IsLocked => !IsUnlocked;
 
@@ -60,11 +68,20 @@ public enum AchievementFilter
     Unlocked,
 }
 
+/// <summary>What the InfoBar's action button does, if anything.</summary>
+public enum NoticeAction
+{
+    None,
+    DownloadEventsData,
+    OpenSettings,
+}
+
 /// <summary>
-/// Port of the WPF achievements page for title-based games: load a title's achievements,
-/// filter them, unlock one, or unlock all of them (only when "Unlock all" is enabled in the
-/// shared settings, same as the WPF app). Event-based titles are listed read-only for now,
-/// and so are Xbox 360 titles, which XAU has never supported.
+/// Port of the WPF achievements page: load a title's achievements, filter them, unlock one, or
+/// unlock all of them (title-based only, and only when "Unlock all" is enabled in the shared
+/// settings, same as the WPF app). Event-based achievements are unlocked one at a time through
+/// <see cref="EventsUnlocker"/> when XAU's Events data supports them. Xbox 360 titles are
+/// read-only; XAU has never supported them.
 /// </summary>
 public sealed partial class AchievementsViewModel : ObservableObject
 {
@@ -74,6 +91,14 @@ public sealed partial class AchievementsViewModel : ObservableObject
     private string _serviceConfigId = string.Empty;
     private string _scidTitleId = string.Empty;
     private string _loadedXuid = string.Empty;
+
+    // Event-based titles: what Data.json says about the loaded title.
+    private EventsSupport _eventsSupport = EventsSupport.Unsupported;
+    private EventsTitleRules? _eventRules;
+    private string? _eventsProblem;
+
+    // XboxRestAPI rewrites shared default headers per call, so never run two unlocks at once.
+    private readonly SemaphoreSlim _unlockGate = new(1, 1);
 
     private AchievementsViewModel()
     {
@@ -116,6 +141,26 @@ public sealed partial class AchievementsViewModel : ObservableObject
 
     [ObservableProperty]
     private InfoBarSeverity _noticeSeverity = InfoBarSeverity.Informational;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoticeAction))]
+    [NotifyPropertyChangedFor(nameof(NoticeActionText))]
+    private NoticeAction _noticeAction;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanRunNoticeAction))]
+    private bool _isDownloadingEventsData;
+
+    public bool HasNoticeAction => NoticeAction != NoticeAction.None;
+
+    public bool CanRunNoticeAction => !IsDownloadingEventsData;
+
+    public string NoticeActionText => NoticeAction switch
+    {
+        NoticeAction.DownloadEventsData => "Download Events data",
+        NoticeAction.OpenSettings => "Open Settings",
+        _ => string.Empty,
+    };
 
     public bool IsIdle => !IsLoading;
 
@@ -172,10 +217,14 @@ public sealed partial class AchievementsViewModel : ObservableObject
 
         IsLoading = true;
         Notice = string.Empty;
+        NoticeAction = NoticeAction.None;
         TitleId = titleId;
         _all.Clear();
         Visible.Clear();
         IsTitleBased = false;
+        _eventRules = null;
+        _eventsSupport = EventsSupport.Unsupported;
+        _eventsProblem = null;
         string xuid = Session.Xuid;
 
         try
@@ -206,7 +255,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
             else if (is360)
                 ShowNotice("Xbox 360 titles are shown read-only; XAU can't unlock them.", InfoBarSeverity.Warning);
             else if (!IsTitleBased)
-                ShowNotice("This is an event-based title. Unlocking those isn't ported to the WinUI build yet, so the list is read-only.", InfoBarSeverity.Warning);
+                ShowEventsNotice();
         }
         catch (Exception ex)
         {
@@ -242,10 +291,25 @@ public sealed partial class AchievementsViewModel : ObservableObject
         _serviceConfigId = list[0].serviceConfigId;
         _scidTitleId = list[0].titleAssociations.FirstOrDefault()?.id ?? titleId;
 
+        if (!IsTitleBased)
+        {
+            try
+            {
+                (_eventsSupport, _eventRules) = EventsUnlocker.Current.GetSupport(titleId);
+            }
+            catch (EventsDataException ex)
+            {
+                _eventsSupport = EventsSupport.Unsupported;
+                _eventsProblem = ex.Message;
+            }
+        }
+
         foreach (var a in list)
         {
             var reward = a.rewards.FirstOrDefault(r => r.type == StringConstants.Gamerscore);
             bool unlocked = a.progressState == StringConstants.Achieved;
+            bool titleBased = TitleBased(a);
+            string? eventProblem = titleBased || unlocked || _eventRules is null ? null : _eventRules.WhyNotUnlockable(a.id);
             _all.Add(new AchievementItem
             {
                 Id = a.id,
@@ -255,7 +319,9 @@ public sealed partial class AchievementsViewModel : ObservableObject
                 Rarity = FormatRarity(a.rarity),
                 Icon = Uri.TryCreate(a.mediaAssets.FirstOrDefault()?.url, UriKind.Absolute, out var icon) ? icon : new Uri("ms-appx:///Assets/cirno.png"),
                 IsSecret = a.isSecret,
-                IsTitleBased = TitleBased(a),
+                IsTitleBased = titleBased,
+                IsEventUnlockable = !titleBased && !unlocked && _eventRules is not null && eventProblem is null,
+                Note = eventProblem ?? string.Empty,
                 IsUnlocked = unlocked,
                 UnlockedAt = unlocked ? ParseTime(a.progression?.timeUnlocked) : null,
             });
@@ -294,14 +360,44 @@ public sealed partial class AchievementsViewModel : ObservableObject
     {
         if (!item.CanUnlock)
             return;
+
+        string? eventsToken = null;
+        if (!item.IsTitleBased)
+        {
+            var tokens = EventsTokenService.Current;
+            tokens.Refresh(); // expiry is time based
+            eventsToken = tokens.UsableToken;
+            if (eventsToken is null)
+            {
+                ShowNotice($"{tokens.Problem} Event-based achievements need one. Get a new token in Settings > Events, then try again.",
+                    InfoBarSeverity.Warning, NoticeAction.OpenSettings);
+                return;
+            }
+        }
+
+        if (!await _unlockGate.WaitAsync(0))
+        {
+            ShowNotice("Another unlock is still running. Wait for it to finish.", InfoBarSeverity.Informational);
+            return;
+        }
         item.IsWorking = true;
         try
         {
-            await Session.Api.UnlockTitleBasedAchievementAsync(_serviceConfigId, _scidTitleId, Session.Xuid,
-                item.Id, SettingsStore.Settings.FakeSignatureEnabled);
+            if (eventsToken is null)
+            {
+                await Session.Api.UnlockTitleBasedAchievementAsync(_serviceConfigId, _scidTitleId, Session.Xuid,
+                    item.Id, SettingsStore.Settings.FakeSignatureEnabled);
+                ShowNotice($"Unlocked \"{item.Name}\".", InfoBarSeverity.Success);
+            }
+            else
+            {
+                await EventsUnlocker.Current.SendUnlockAsync(TitleId, _eventRules!, item.Id, eventsToken, Session.Xuid);
+                // The shared client doesn't report whether Xbox accepted the event (it only logs it).
+                ShowNotice($"Sent the unlock event for \"{item.Name}\". Xbox can take a minute to process it; load the game again to confirm.",
+                    InfoBarSeverity.Success);
+            }
             item.IsUnlocked = true;
             item.UnlockedAt = DateTime.UtcNow;
-            ShowNotice($"Unlocked \"{item.Name}\".", InfoBarSeverity.Success);
         }
         catch (Exception ex)
         {
@@ -310,6 +406,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
         }
         finally
         {
+            _unlockGate.Release();
             item.IsWorking = false;
             UpdateSummary();
             ApplyFilter();
@@ -319,7 +416,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
 
     public async Task UnlockAllAsync()
     {
-        if (!CanUnlockAll)
+        if (!CanUnlockAll || !await _unlockGate.WaitAsync(0))
             return;
         var locked = _all.Where(a => !a.IsUnlocked && a.IsTitleBased).ToList();
         IsUnlockingAll = true;
@@ -343,6 +440,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
         }
         finally
         {
+            _unlockGate.Release();
             locked.ForEach(a => a.IsWorking = false);
             IsUnlockingAll = false;
             UpdateSummary();
@@ -383,10 +481,73 @@ public sealed partial class AchievementsViewModel : ObservableObject
         OnPropertyChanged(nameof(LockedCount));
     }
 
-    public void ShowNotice(string message, InfoBarSeverity severity)
+    public void ShowNotice(string message, InfoBarSeverity severity, NoticeAction action = NoticeAction.None)
     {
         NoticeSeverity = severity;
+        NoticeAction = action;
         Notice = message;
+    }
+
+    /// <summary>Explains what XAU can do with the loaded event-based title.</summary>
+    private void ShowEventsNotice()
+    {
+        int unlockable = _all.Count(a => a.IsEventUnlockable);
+        int locked = _all.Count(a => !a.IsUnlocked);
+        var token = EventsTokenService.Current;
+        string tokenHint = token.UsableToken is null
+            ? $" {token.Problem} You'll need one before unlocking (Settings > Events)."
+            : string.Empty;
+
+        switch (_eventsSupport)
+        {
+            case EventsSupport.DataMissing:
+                ShowNotice("This is an event-based title, and the Events data isn't downloaded yet. XAU needs it to know how to unlock these achievements.",
+                    InfoBarSeverity.Warning, NoticeAction.DownloadEventsData);
+                break;
+            case EventsSupport.Unsupported when _eventsProblem is not null:
+                ShowNotice($"This is an event-based title, but its Events data can't be used: {_eventsProblem}",
+                    InfoBarSeverity.Error, NoticeAction.DownloadEventsData);
+                break;
+            case EventsSupport.Unsupported:
+                ShowNotice("This is an event-based title that XAU doesn't support yet, so the list is read-only.",
+                    InfoBarSeverity.Warning);
+                break;
+            case EventsSupport.Partial:
+                ShowNotice($"This event-based title is only partially supported: {unlockable} of {locked} locked achievement(s) can be unlocked.{tokenHint}",
+                    InfoBarSeverity.Warning, token.UsableToken is null ? NoticeAction.OpenSettings : NoticeAction.None);
+                break;
+            default:
+                ShowNotice($"Event-based title: unlocking sends a game event, one achievement at a time.{tokenHint}",
+                    token.UsableToken is null ? InfoBarSeverity.Warning : InfoBarSeverity.Informational,
+                    token.UsableToken is null ? NoticeAction.OpenSettings : NoticeAction.None);
+                break;
+        }
+    }
+
+    /// <summary>Downloads the Events data, then reloads the current game so its rows pick it up.</summary>
+    public async Task DownloadEventsDataAsync()
+    {
+        if (IsDownloadingEventsData)
+            return;
+        IsDownloadingEventsData = true;
+        ShowNotice("Downloading the Events data...", InfoBarSeverity.Informational);
+        try
+        {
+            await EventsUnlocker.Current.UpdateDataAsync(force: _eventsProblem is not null);
+        }
+        catch (Exception ex)
+        {
+            DiagLog.Write($"[WINUI] events data download failed: {ex.GetType().Name}: {ex.Message}");
+            ShowNotice($"Couldn't download the Events data: {ex.Message}", InfoBarSeverity.Error, NoticeAction.DownloadEventsData);
+            return;
+        }
+        finally
+        {
+            IsDownloadingEventsData = false;
+        }
+
+        if (!string.IsNullOrEmpty(TitleId))
+            await LoadAsync(TitleId);
     }
 
     private static string FormatRarity(Rarity? rarity)

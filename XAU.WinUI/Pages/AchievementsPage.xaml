@@ -63,7 +63,14 @@
                  Message="{x:Bind ViewModel.Notice, Mode=OneWay}"
                  Severity="{x:Bind ViewModel.NoticeSeverity, Mode=OneWay}"
                  IsOpen="{x:Bind ViewModel.HasNotice, Mode=OneWay}"
-                 CloseButtonClick="Notice_CloseButtonClick" />
+                 CloseButtonClick="Notice_CloseButtonClick">
+            <InfoBar.ActionButton>
+                <Button Content="{x:Bind ViewModel.NoticeActionText, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasNoticeAction, Mode=OneWay}"
+                        IsEnabled="{x:Bind ViewModel.CanRunNoticeAction, Mode=OneWay}"
+                        Click="NoticeAction_Click" />
+            </InfoBar.ActionButton>
+        </InfoBar>
 
         <!-- Game header -->
         <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="14">
@@ -143,6 +150,10 @@
                                 <Run Text="  " />
                                 <Run Text="{x:Bind Rarity}" />
                             </TextBlock>
+                            <TextBlock Style="{StaticResource CaptionTextBlockStyle}" TextWrapping="WrapWholeWords"
+                                       Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                       Text="{x:Bind Note}"
+                                       Visibility="{x:Bind HasNote}" />
                         </StackPanel>
 
                         <TextBlock Grid.Column="2" VerticalAlignment="Center"

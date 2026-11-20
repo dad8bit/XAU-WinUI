@@ -7,9 +7,12 @@ namespace XAU.WinUI;
 
 public sealed partial class MainWindow : Window
 {
+    public static MainWindow? Current { get; private set; }
+
     public MainWindow()
     {
         InitializeComponent();
+        Current = this;
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
@@ -23,6 +26,9 @@ public sealed partial class MainWindow : Window
 
         Nav.SelectedItem = Nav.MenuItems[0];
     }
+
+    /// <summary>Switches to the Settings page, keeping the navigation selection in sync.</summary>
+    public void ShowSettings() => Nav.SelectedItem = Nav.SettingsItem;
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {

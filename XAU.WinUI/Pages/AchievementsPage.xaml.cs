@@ -84,4 +84,17 @@ public sealed partial class AchievementsPage : Page
     {
         ViewModel.Notice = string.Empty;
     }
+
+    private async void NoticeAction_Click(object sender, RoutedEventArgs e)
+    {
+        switch (ViewModel.NoticeAction)
+        {
+            case NoticeAction.DownloadEventsData:
+                await ViewModel.DownloadEventsDataAsync();
+                break;
+            case NoticeAction.OpenSettings:
+                MainWindow.Current?.ShowSettings();
+                break;
+        }
+    }
 }
