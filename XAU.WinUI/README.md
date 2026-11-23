@@ -54,5 +54,6 @@ dotnet publish XAU.WinUI -c Release
 - [x] Auto-spoofer: with the Settings toggle on, opening a game on the Achievements page starts a background spoof of it and re-targets as you open other games; a manual spoof always keeps priority. Status shows as "Auto-spoofing …" on the Spoofer page.
 - [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI` (deprioritised — OAuth presence has limitations)
 - [x] Title-search database: the game pickers also search the full Xbox catalog (Documents\XAU\TitleSearch\xbox_games.db, downloaded/updated from GitHub by SHA), so you can pick titles you've never played, tagged "catalog".
-- [ ] Automatic events-token refresh (WPF's "auto grab"), automatic Events data update check on startup
-- [ ] Info, Debug pages (HTTP server intentionally skipped)
+- [x] Info page: version, credits, Discord/GitHub links, about text.
+- [x] Debug page: live session/token/Events/catalog diagnostics and on-disk paths (token shown only by length), plus Run Events self-test (the WPF "Test All Events Replacements"), Update Events data, Update games catalog, Open log folder.
+- [ ] Automatic events-token refresh (WPF's "auto grab"), automatic Events data update check on startup (HTTP server intentionally skipped)

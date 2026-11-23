@@ -47,6 +47,56 @@ public sealed class EventsUnlocker
 
     public bool HasData => File.Exists(DataPath);
 
+    /// <summary>Result of <see cref="SelfTest"/>: how the installed Events data holds up.</summary>
+    public readonly record struct SelfTestResult(int Titles, int Achievements, int Unlockable, int Broken, List<string> Problems);
+
+    /// <summary>
+    /// Runs every supported achievement through the request builder (like the WPF Debug page's
+    /// "Test All Events Replacements") and reports how many are unlockable vs. broken. Throws
+    /// <see cref="EventsDataException"/> if the data is missing or Data.json can't be read.
+    /// </summary>
+    public SelfTestResult SelfTest()
+    {
+        if (!HasData)
+            throw new EventsDataException("The Events data isn't downloaded.");
+
+        var data = ReadData();
+        int titles = 0, achievements = 0, unlockable = 0, broken = 0;
+        var problems = new List<string>();
+        foreach (var titleId in EventsRequestBuilder.SupportedTitleIds(data))
+        {
+            var rules = EventsRequestBuilder.ForTitle(data, titleId);
+            if (rules is null)
+                continue;
+            titles++;
+            string template;
+            try
+            {
+                template = ReadTemplate(titleId);
+            }
+            catch (EventsDataException ex)
+            {
+                problems.Add($"{titleId}: {ex.Message}");
+                continue;
+            }
+            rules.CheckAgainst(template);
+            foreach (var (id, _) in rules.Achievements)
+            {
+                achievements++;
+                if (rules.WhyNotUnlockable(id) is { } why)
+                {
+                    broken++;
+                    problems.Add($"{titleId}/{id}: {why}");
+                }
+                else
+                {
+                    unlockable++;
+                }
+            }
+        }
+        return new SelfTestResult(titles, achievements, unlockable, broken, problems);
+    }
+
     /// <summary>When the installed Events data was published, from meta.json.</summary>
     public DateTimeOffset? DataPublishedAt
     {

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="XAU.WinUI.Pages.InfoPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    NavigationCacheMode="Required">
+
+    <Page.Resources>
+        <Style x:Key="InfoCard" TargetType="Border">
+            <Setter Property="Padding" Value="20" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </Page.Resources>
+
+    <ScrollViewer>
+        <StackPanel Padding="36,24,36,36" Spacing="10" MaxWidth="820" HorizontalAlignment="Left">
+            <TextBlock Text="Info" Style="{StaticResource TitleTextBlockStyle}" />
+
+            <Border Style="{StaticResource InfoCard}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Image Source="ms-appx:///Assets/cirno.png" Width="64" Height="64" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Text="Xbox Achievement Unlocker" Style="{StaticResource SubtitleTextBlockStyle}" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                            <Run Text="WinUI 3 front end · " />
+                            <Run Text="{x:Bind Version}" />
+                        </TextBlock>
+                        <TextBlock Text="Original tool by Draff / ItsLogic. Community fork."
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                            <HyperlinkButton Content="Discord" NavigateUri="https://discord.gg/fCqM7287jG" />
+                            <HyperlinkButton Content="GitHub" NavigateUri="https://github.com/ItsLogic" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <TextBlock Text="About" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,12,0,0" />
+            <Border Style="{StaticResource InfoCard}">
+                <StackPanel Spacing="8">
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="This tool is free and open source. If you paid money for it, you were scammed." />
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="The only official download location is the GitHub releases page or the in-app auto-updater." />
+                    <TextBlock TextWrapping="WrapWholeWords"
+                               Text="Built with WinUI 3 and code from memory.dll. Not affiliated with Microsoft or Xbox in any way." />
+                    <TextBlock TextWrapping="WrapWholeWords" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               Text="This WinUI build is a work-in-progress port that runs alongside the original WPF app and shares its settings and data." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>
