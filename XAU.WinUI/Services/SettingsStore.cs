@@ -21,7 +21,7 @@ public static class SettingsStore
 
     public static XAUSettings Settings { get; private set; } = new();
 
-    /// <summary>The value on disk; <see cref="Settings"/> forces it off for this build.</summary>
+    /// <summary>The OAuth-login value as read from disk (the WinUI build now honours it).</summary>
     public static bool SavedOAuthLogin { get; private set; }
 
     public static void Load()
@@ -37,10 +37,10 @@ public static class SettingsStore
             Settings = new XAUSettings();
         }
 
-        // Only Xbox-app sign-in exists in this build. The shared REST client branches on this
-        // flag, so force it off in memory. Save() never writes this key.
+        // Microsoft-account (OAuth) sign-in is now supported, so the saved value is honoured.
+        // The shared REST client reads this flag to enable the hybrid presence path for OAuth
+        // tokens (which otherwise get 403s on heartbeats).
         SavedOAuthLogin = Settings.OAuthLogin;
-        Settings.OAuthLogin = false;
         DiagLog.Enabled = Settings.EnableDiagnosticsLog;
     }
 
@@ -64,8 +64,6 @@ public static class SettingsStore
                 var current = JObject.FromObject(Settings);
                 foreach (var name in propertyNames)
                 {
-                    if (name == nameof(XAUSettings.OAuthLogin))
-                        continue;
                     root[name] = current[name];
                 }
 

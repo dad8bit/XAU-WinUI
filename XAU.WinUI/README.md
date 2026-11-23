@@ -29,7 +29,7 @@ dotnet publish XAU.WinUI -c Release
 - **`Compat/LegacyShims.cs`** covers the few places where that core reaches into the WPF app: `HomeViewModel.XAUTH/Settings/EventsLog` and the WinForms `PlatformManager`.
 - **`Services/Session.cs`** handles sign-in. It reads the token from the running Xbox app's memory, the same way the CLI and the WPF memory-scan login do.
 - **`ViewModels/SpooferViewModel.cs`** is a port of the WPF spoofer loop. Heartbeats go out every 5 minutes. On a 401 it re-signs in once; on a 403, or after 3 failures in a row, it stops.
-- **`settings.json`** (`Documents\XAU`) is shared with the WPF app. Saving only rewrites the keys this build changed and keeps everything else. The OAuth flag is never written.
+- **`settings.json`** (`Documents\XAU`) is shared with the WPF app. Saving only rewrites the keys this build changed and keeps everything else.
 - **Event-based achievements** use three files:
   - `Services/EventsTokenService.cs` holds the events token. It reuses the token the WPF app caches in `settings.json` (`CachedEventsToken` / `EventsTokenObtainedAt` / `EventsUserHash`), with the same 23-hour expiry and same-account check. Refreshing runs the WPF flow: launch Solitaire, capture an ETW network trace, extract the ticket. That needs administrator rights, so Settings offers "Restart as administrator".
   - `Services/EventsUnlocker.cs` reads `Documents\XAU\Events` (`Data.json` plus one `{titleId}.json` template per game), sends the unlock event, and downloads or updates the Events data, keeping the old files in `Events\Backup`.
@@ -52,12 +52,11 @@ dotnet publish XAU.WinUI -c Release
 - [x] Games: grid of your played titles with search and a platform/incomplete filter, click a game to open it in Achievements (shares the one title-list fetch with the game pickers)
 - [x] Stats: profile header (gamerpic, gamerscore, tier, followers) plus library totals and a platform breakdown computed from the shared title history. WPF never implemented its Stats page (blank grid), so this is new.
 - [x] Auto-spoofer: with the Settings toggle on, opening a game on the Achievements page starts a background spoof of it and re-targets as you open other games; a manual spoof always keeps priority. Status shows as "Auto-spoofing …" on the Spoofer page.
-- [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI` (deprioritised — OAuth presence has limitations)
 - [x] Title-search database: the game pickers also search the full Xbox catalog (Documents\XAU\TitleSearch\xbox_games.db, downloaded/updated from GitHub by SHA), so you can pick titles you've never played, tagged "catalog".
 - [x] Info page: version, credits, Discord/GitHub links, about text.
 - [x] Debug page: live session/token/Events/catalog diagnostics and on-disk paths (token shown only by length), plus Run Events self-test (the WPF "Test All Events Replacements"), Update Events data, Update games catalog, Open log folder.
 - [x] Automatic events-token refresh (WPF's "auto grab"): a Settings toggle (off by default); when on, elevated and signed in, a background timer re-captures the events token when it's missing or expired, at most every 10 minutes.
 - [x] Startup maintenance: on launch, silently checks for newer Events data and the games catalog in the background (same checks the WPF app runs).
-- [ ] Microsoft-account (OAuth) sign-in: off by default with a Settings toggle (OAuth presence has limitations, so Xbox-app sign-in stays the default)
+- [x] Microsoft-account (OAuth) sign-in: off by default, enabled by a Settings toggle. When on, the Home page offers "Sign in with Microsoft account" via a WinUI WebView2 login window (`Compat/WinUiWebUI.cs`, an `IWebUI` returned by the `PlatformManager` shim), then the device-token + SISU exchange yields the same XBL3.0 token the memory scan does. Sets the shared `OAuthLogin` flag so the spoofer uses its hybrid presence path (OAuth tokens get 403s on heartbeats, so it falls back to an Xbox-app token). The interactive login itself can't be automated, so it's verified only up to the Microsoft sign-in page loading.
 
 Intentionally not ported: HTTP server / local API.

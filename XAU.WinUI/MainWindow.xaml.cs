@@ -14,6 +14,9 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         Current = this;
 
+        // Give the OAuth WebView2 login window a UI thread to run on.
+        XboxAuthNet.PlatformManager.UiDispatcher = DispatcherQueue;
+
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 

@@ -26,6 +26,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private bool _unlockAllEnabled;
     [ObservableProperty] private bool _fakeSignatureEnabled;
     [ObservableProperty] private bool _autoSpooferEnabled;
+    [ObservableProperty] private bool _oAuthLoginEnabled;
     [ObservableProperty] private bool _regionOverride;
     [ObservableProperty] private bool _privacyMode;
     [ObservableProperty] private bool _enableDiagnosticsLog;
@@ -125,6 +126,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         UnlockAllEnabled = S.UnlockAllEnabled;
         FakeSignatureEnabled = S.FakeSignatureEnabled;
         AutoSpooferEnabled = S.AutoSpooferEnabled;
+        OAuthLoginEnabled = S.OAuthLogin;
         RegionOverride = S.RegionOverride;
         PrivacyMode = S.PrivacyMode;
         EnableDiagnosticsLog = S.EnableDiagnosticsLog;
@@ -139,6 +141,9 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnAutoSpooferEnabledChanged(bool value) =>
         Apply(nameof(XAUSettings.AutoSpooferEnabled), () => S.AutoSpooferEnabled = value);
+
+    partial void OnOAuthLoginEnabledChanged(bool value) =>
+        Apply(nameof(XAUSettings.OAuthLogin), () => S.OAuthLogin = value);
 
     partial void OnRegionOverrideChanged(bool value) =>
         Apply(nameof(XAUSettings.RegionOverride), () =>

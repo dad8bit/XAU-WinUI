@@ -63,8 +63,8 @@ namespace XboxAuthNet
     using XboxAuthNet.OAuth.CodeFlow;
 
     /// <summary>
-    /// Replaces the WinForms/WebView2 PlatformManager. Microsoft-account (OAuth) sign-in is not
-    /// ported to WinUI yet, so this fails clearly instead of opening a WinForms window.
+    /// Replaces the WinForms/WebView2 PlatformManager with a WinUI WebView2 login window.
+    /// The dispatcher for that window is supplied at startup via <see cref="UiDispatcher"/>.
     /// </summary>
     public class PlatformManager
     {
@@ -73,8 +73,14 @@ namespace XboxAuthNet
         public static PlatformManager CurrentPlatform =>
             _currentPlatformInstance ??= new PlatformManager();
 
-        public IWebUI CreateWebUI(WebUIOptions uiOptions) =>
-            throw new PlatformNotSupportedException(
-                "Microsoft account sign-in is not available in the WinUI build yet. Use Xbox app sign-in.");
+        /// <summary>The UI thread's dispatcher, set once the main window exists.</summary>
+        public static Microsoft.UI.Dispatching.DispatcherQueue? UiDispatcher { get; set; }
+
+        public IWebUI CreateWebUI(WebUIOptions uiOptions)
+        {
+            var dispatcher = UiDispatcher
+                ?? throw new InvalidOperationException("Sign-in UI is not ready yet. Try again once the app has finished loading.");
+            return new XAU.WinUI.Compat.WinUiWebUI(dispatcher);
+        }
     }
 }

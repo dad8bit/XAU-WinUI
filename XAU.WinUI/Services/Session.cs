@@ -81,6 +81,42 @@ public sealed partial class Session : ObservableObject
     }
 
     /// <summary>
+    /// Signs in with a Microsoft account (OAuth) through a WebView2 login window, instead of the
+    /// Xbox-app memory scan. Available when "Microsoft account sign-in" is enabled in Settings.
+    /// </summary>
+    [RelayCommand]
+    private async Task SignInWithMicrosoftAsync()
+    {
+        if (IsBusy)
+            return;
+        IsBusy = true;
+        Status = "Opening Microsoft sign-in...";
+        try
+        {
+            var (xauth, xuid, gamertag) = await OAuthService.Current.SignInAsync();
+            Xauth = xauth;
+            Xuid = xuid;
+            IsSignedIn = true;
+            Gamertag = !string.IsNullOrWhiteSpace(gamertag) ? gamertag! : (await TryGetGamertagAsync() ?? xuid);
+            Status = $"Signed in as {ShownGamertag}.";
+            DiagLog.Write("[WINUI] signed in via Microsoft account");
+        }
+        catch (OperationCanceledException)
+        {
+            SignOut("Microsoft sign-in was cancelled.");
+        }
+        catch (Exception ex)
+        {
+            DiagLog.Write($"[WINUI] oauth sign-in failed: {ex.GetType().Name}: {ex.Message}");
+            SignOut($"Microsoft sign-in failed: {ex.Message}");
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    /// <summary>
     /// Called after the Xbox services rejected <paramref name="rejectedToken"/> (HTTP 401):
     /// rescans the Xbox app and only accepts a different token that still authenticates.
     /// </summary>

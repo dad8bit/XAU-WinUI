@@ -47,6 +47,15 @@
                                 <TextBlock Text="Sign in from Xbox app" />
                             </StackPanel>
                         </Button>
+                        <Button x:Name="MicrosoftSignInButton"
+                                Visibility="Collapsed"
+                                Command="{x:Bind ViewModel.SignInWithMicrosoftCommand}"
+                                IsEnabled="{x:Bind ViewModel.IsIdle, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE77B;" FontSize="14" />
+                                <TextBlock Text="Sign in with Microsoft account" />
+                            </StackPanel>
+                        </Button>
                         <ProgressRing IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}" Width="20" Height="20" />
                     </StackPanel>
                 </Grid>
@@ -54,7 +63,7 @@
 
             <InfoBar IsOpen="True" IsClosable="False" Severity="Informational"
                      Title="How sign-in works"
-                     Message="XAU reads your sign-in token from the Xbox app running on this PC. Keep the Xbox app open and signed in. Microsoft-account sign-in isn't ported to this build yet." />
+                     Message="XAU reads your sign-in token from the Xbox app running on this PC. Keep the Xbox app open and signed in. Microsoft-account sign-in can be enabled in Settings, but note its presence (spoofer) support is limited." />
 
             <TextBlock Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                        Style="{StaticResource CaptionTextBlockStyle}"
