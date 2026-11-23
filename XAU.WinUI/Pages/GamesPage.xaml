@@ -91,11 +91,18 @@
                         </Grid.ContextFlyout>
 
                         <Border Height="110" CornerRadius="6" Background="{ThemeResource ControlFillColorSecondaryBrush}">
-                            <Image Stretch="UniformToFill">
-                                <Image.Source>
-                                    <BitmapImage UriSource="{x:Bind Image}" DecodePixelWidth="256" />
-                                </Image.Source>
-                            </Image>
+                            <Grid>
+                                <Image Stretch="UniformToFill" Visibility="{x:Bind ImageVisibility}">
+                                    <Image.Source>
+                                        <BitmapImage UriSource="{x:Bind Image}" DecodePixelWidth="256" />
+                                    </Image.Source>
+                                </Image>
+                                <!-- Shown for titles with no box art, instead of a stretched placeholder. -->
+                                <FontIcon Glyph="&#xE7FC;" FontSize="32"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"
+                                          Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                          Visibility="{x:Bind PlaceholderVisibility}" />
+                            </Grid>
                         </Border>
 
                         <TextBlock Grid.Row="1" Text="{x:Bind Name}"

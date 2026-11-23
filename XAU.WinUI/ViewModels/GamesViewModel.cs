@@ -11,11 +11,18 @@ namespace XAU.WinUI.ViewModels;
 /// <summary>One game tile in the Games grid.</summary>
 public sealed class GameTile
 {
-    private static readonly Uri Placeholder = new("ms-appx:///Assets/cirno.png");
-
     public required string TitleId { get; init; }
     public required string Name { get; init; }
-    public Uri Image { get; init; } = Placeholder;
+
+    /// <summary>Box art URL, or null when the title has none (a glyph placeholder is shown instead).</summary>
+    public Uri? Image { get; init; }
+
+    public Microsoft.UI.Xaml.Visibility ImageVisibility =>
+        Image is null ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+
+    public Microsoft.UI.Xaml.Visibility PlaceholderVisibility =>
+        Image is null ? Microsoft.UI.Xaml.Visibility.Visible : Microsoft.UI.Xaml.Visibility.Collapsed;
+
     public string GamerscoreText { get; init; } = string.Empty;
     public string AchievementsText { get; init; } = string.Empty;
     public string ProgressText { get; init; } = string.Empty;
@@ -232,10 +239,10 @@ public sealed partial class GamesViewModel : ObservableObject
         };
     }
 
-    private static Uri ImageFor(string? displayImage)
+    private static Uri? ImageFor(string? displayImage)
     {
         if (string.IsNullOrWhiteSpace(displayImage) || !Uri.TryCreate(displayImage, UriKind.Absolute, out var uri))
-            return new Uri("ms-appx:///Assets/cirno.png");
+            return null;
         // Ask the Microsoft CDN for a small square, as the WPF app does.
         return displayImage.Contains("store-images.s-microsoft.com", StringComparison.OrdinalIgnoreCase)
             ? new Uri(displayImage + "?w=256&h=256&format=jpg")

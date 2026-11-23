@@ -45,7 +45,7 @@ dotnet publish XAU.WinUI -c Release
 - [x] Window shell (Mica, navigation)
 - [x] Home: sign in from the Xbox app
 - [x] Spoofer: game search from your title history, title ID entry, start/stop, game card
-- [x] Achievements: load a game, search and filter, unlock one, unlock all (only when "Unlock all" is switched on in Settings, as in WPF), and "Spoof this game". Xbox 360 titles are read-only.
+- [x] Achievements: load a game, search, filter, and sort by rarity (rarest or most common first), unlock one, unlock all (only when "Unlock all" is switched on in Settings, as in WPF), and "Spoof this game". Xbox 360 titles are read-only.
 - [x] Settings: Unlock all, fake signature, Force English, privacy mode, diagnostics log
 - [x] Events token: cached token from settings.json, status, created/expires, manual refresh (needs admin), "Restart as administrator"
 - [x] Event-based achievements: unlock one at a time using the Events data; partial and unsupported titles are flagged; missing Events data can be downloaded

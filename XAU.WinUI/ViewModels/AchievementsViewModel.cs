@@ -17,6 +17,12 @@ public sealed partial class AchievementItem : ObservableObject
     public string Description { get; init; } = string.Empty;
     public int Gamerscore { get; init; }
     public string Rarity { get; init; } = string.Empty;
+
+    /// <summary>Share of players who own this achievement (0–100); NaN when Xbox didn't report it.</summary>
+    public double RarityPercent { get; init; } = double.NaN;
+
+    public bool HasRarity => !double.IsNaN(RarityPercent);
+
     public Uri Icon { get; init; } = Placeholder;
     public bool IsSecret { get; init; }
 
@@ -136,6 +142,10 @@ public sealed partial class AchievementsViewModel : ObservableObject
     [ObservableProperty]
     private int _filterIndex;
 
+    /// <summary>0 = default order, 1 = rarest first, 2 = most common first.</summary>
+    [ObservableProperty]
+    private int _sortIndex;
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotice))]
     private string _notice = string.Empty;
@@ -179,6 +189,8 @@ public sealed partial class AchievementsViewModel : ObservableObject
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
     partial void OnFilterIndexChanged(int value) => ApplyFilter();
+
+    partial void OnSortIndexChanged(int value) => ApplyFilter();
 
     /// <summary>Queues a title to load the next time the Achievements page is shown (from the Games page).</summary>
     public void RequestLoad(string titleId) => _pendingTitleId = titleId;
@@ -334,6 +346,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
                 Description = (unlocked || !a.isSecret ? a.description : a.lockedDescription) ?? string.Empty,
                 Gamerscore = int.TryParse(reward?.value, out int gs) ? gs : 0,
                 Rarity = FormatRarity(a.rarity),
+                RarityPercent = RarityPercentOf(a.rarity),
                 Icon = Uri.TryCreate(a.mediaAssets.FirstOrDefault()?.url, UriKind.Absolute, out var icon) ? icon : new Uri("ms-appx:///Assets/cirno.png"),
                 IsSecret = a.isSecret,
                 IsTitleBased = titleBased,
@@ -362,6 +375,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
                 Description = a.description ?? string.Empty,
                 Gamerscore = a.gamerscore,
                 Rarity = FormatRarity(a.rarity),
+                RarityPercent = RarityPercentOf(a.rarity),
                 IsSecret = a.isSecret,
                 IsTitleBased = false,
                 IsUnlocked = unlockedAt is not null,
@@ -470,12 +484,20 @@ public sealed partial class AchievementsViewModel : ObservableObject
     private void ApplyFilter()
     {
         var filter = (AchievementFilter)Math.Clamp(FilterIndex, 0, 2);
-        var wanted = _all.Where(a => a.Matches(SearchText) && filter switch
+        var matched = _all.Where(a => a.Matches(SearchText) && filter switch
         {
             AchievementFilter.Locked => !a.IsUnlocked,
             AchievementFilter.Unlocked => a.IsUnlocked,
             _ => true,
-        }).ToList();
+        });
+
+        // Rarity sort: rows with no reported rarity always sink to the bottom.
+        var wanted = SortIndex switch
+        {
+            1 => matched.OrderBy(a => a.HasRarity ? a.RarityPercent : double.MaxValue).ToList(),
+            2 => matched.OrderByDescending(a => a.HasRarity ? a.RarityPercent : double.MinValue).ToList(),
+            _ => matched.ToList(),
+        };
 
         if (wanted.SequenceEqual(Visible))
             return;
@@ -576,6 +598,13 @@ public sealed partial class AchievementsViewModel : ObservableObject
             : string.Empty;
         return string.Join(" · ", new[] { rarity.currentCategory, pct }.Where(s => !string.IsNullOrEmpty(s)));
     }
+
+    /// <summary>The rarity percentage as a number (0–100), or NaN when Xbox didn't report one.</summary>
+    private static double RarityPercentOf(Rarity? rarity) =>
+        rarity is not null
+        && double.TryParse(rarity.currentPercentage, NumberStyles.Float, CultureInfo.InvariantCulture, out double p)
+            ? p
+            : double.NaN;
 
     /// <summary>Locked achievements carry a year-1 timestamp; treat that as "never".</summary>
     private static DateTime? ParseTime(string? value) =>
