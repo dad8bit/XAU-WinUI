@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Security.Principal;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.UI.Dispatching;
 using XAU.Util.Etw;
 using XAU.Util.Logging;
 using LegacyHome = XAU.ViewModels.Pages.HomeViewModel;
@@ -30,10 +31,49 @@ public sealed partial class EventsTokenService : ObservableObject
     private CancellationTokenSource? _refreshCts;
     private bool _userCancelled;
 
+    // Auto-grab (WPF's "auto grab events token"): a UI-thread timer that keeps the token fresh
+    // when the setting is on. The capture itself still runs off-thread inside RefreshTokenAsync.
+    private readonly DispatcherQueue? _dispatcher = DispatcherQueue.GetForCurrentThread();
+    private DispatcherQueueTimer? _autoGrabTimer;
+    private DateTime _lastAutoAttemptUtc = DateTime.MinValue;
+    private static readonly TimeSpan AutoGrabRetryInterval = TimeSpan.FromMinutes(10);
+
     private EventsTokenService()
     {
         IsElevated = CheckElevated();
         Session.Current.PropertyChanged += OnSessionChanged;
+    }
+
+    /// <summary>
+    /// Starts the background auto-grab timer (call once at startup, on the UI thread). While the
+    /// AutoGrabEventsToken setting is on and the process is elevated and signed in, it re-captures
+    /// the events token whenever it's missing or expired, at most once every 10 minutes.
+    /// </summary>
+    public void StartAutoGrab()
+    {
+        if (_dispatcher is null || _autoGrabTimer is not null)
+            return;
+        _autoGrabTimer = _dispatcher.CreateTimer();
+        _autoGrabTimer.Interval = TimeSpan.FromMinutes(1);
+        _autoGrabTimer.IsRepeating = true;
+        _autoGrabTimer.Tick += (_, _) => AutoGrabTick();
+        _autoGrabTimer.Start();
+        AutoGrabTick();
+    }
+
+    /// <summary>Re-checks the auto-grab conditions now (e.g. right after the setting is toggled on).</summary>
+    public void CheckAutoGrabNow() => _dispatcher?.TryEnqueue(AutoGrabTick);
+
+    private void AutoGrabTick()
+    {
+        if (!SettingsStore.Settings.AutoGrabEventsToken || !IsElevated || IsRefreshing
+            || !Session.Current.IsSignedIn || State == EventsTokenState.Valid)
+            return;
+        if (DateTime.UtcNow - _lastAutoAttemptUtc < AutoGrabRetryInterval)
+            return;
+        _lastAutoAttemptUtc = DateTime.UtcNow;
+        LegacyHome.EventsLog($"[WINUI] auto-grab: token is {State}, capturing...");
+        _ = RefreshTokenAsync();
     }
 
     /// <summary>ETW tracing (netsh / logman) only works from an elevated process.</summary>

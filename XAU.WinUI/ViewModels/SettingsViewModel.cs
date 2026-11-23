@@ -57,6 +57,16 @@ public sealed partial class SettingsViewModel : ObservableObject
             Error = problem;
     }
 
+    [ObservableProperty] private bool _autoGrabEventsToken;
+
+    partial void OnAutoGrabEventsTokenChanged(bool value) =>
+        Apply(nameof(XAUSettings.AutoGrabEventsToken), () =>
+        {
+            S.AutoGrabEventsToken = value;
+            if (value)
+                EventsToken.CheckAutoGrabNow();
+        });
+
     [ObservableProperty] private string _eventsDataStatus = string.Empty;
 
     [ObservableProperty]
@@ -109,6 +119,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     public void Reload()
     {
         EventsToken.Refresh();
+        AutoGrabEventsToken = S.AutoGrabEventsToken;
         RefreshEventsDataStatus();
         _loading = true;
         UnlockAllEnabled = S.UnlockAllEnabled;

@@ -34,5 +34,16 @@ public partial class App : Application
         EventsTokenService.Current.LoadFromSettings();
         _window = new MainWindow();
         _window.Activate();
+
+        // Background startup maintenance, same checks the WPF app runs on launch. Silent and
+        // best-effort: failures are swallowed so a flaky network never blocks the UI.
+        EventsTokenService.Current.StartAutoGrab();
+        _ = Task.Run(async () =>
+        {
+            try { await EventsUnlocker.Current.UpdateDataAsync(force: false); }
+            catch (Exception ex) { DiagLog.Write($"[WINUI] startup events-data update failed: {ex.GetType().Name}"); }
+            try { await TitleDatabase.Current.EnsureUpdatedAsync(); }
+            catch (Exception ex) { DiagLog.Write($"[WINUI] startup catalog update failed: {ex.GetType().Name}"); }
+        });
     }
 }

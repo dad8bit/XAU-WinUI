@@ -56,4 +56,8 @@ dotnet publish XAU.WinUI -c Release
 - [x] Title-search database: the game pickers also search the full Xbox catalog (Documents\XAU\TitleSearch\xbox_games.db, downloaded/updated from GitHub by SHA), so you can pick titles you've never played, tagged "catalog".
 - [x] Info page: version, credits, Discord/GitHub links, about text.
 - [x] Debug page: live session/token/Events/catalog diagnostics and on-disk paths (token shown only by length), plus Run Events self-test (the WPF "Test All Events Replacements"), Update Events data, Update games catalog, Open log folder.
-- [ ] Automatic events-token refresh (WPF's "auto grab"), automatic Events data update check on startup (HTTP server intentionally skipped)
+- [x] Automatic events-token refresh (WPF's "auto grab"): a Settings toggle (off by default); when on, elevated and signed in, a background timer re-captures the events token when it's missing or expired, at most every 10 minutes.
+- [x] Startup maintenance: on launch, silently checks for newer Events data and the games catalog in the background (same checks the WPF app runs).
+- [ ] Microsoft-account (OAuth) sign-in: off by default with a Settings toggle (OAuth presence has limitations, so Xbox-app sign-in stays the default)
+
+Intentionally not ported: HTTP server / local API.

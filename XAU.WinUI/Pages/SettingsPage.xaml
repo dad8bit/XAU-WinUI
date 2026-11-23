@@ -137,6 +137,20 @@
                 </InfoBar>
             </Grid>
 
+            <Grid Style="{StaticResource Card}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Keep the events token fresh automatically" />
+                    <TextBlock Style="{StaticResource CardHint}"
+                               Text="While signed in and running as administrator, re-capture the events token in the background when it's missing or expired (launches Solitaire briefly). Off by default." />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" OnContent="" OffContent="" MinWidth="0"
+                              IsOn="{x:Bind ViewModel.AutoGrabEventsToken, Mode=TwoWay}" />
+            </Grid>
+
             <Grid Style="{StaticResource Card}" RowSpacing="10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -235,7 +249,7 @@
                     <TextBlock Style="{StaticResource CardHint}" IsTextSelectionEnabled="True"
                                Text="{x:Bind ViewModel.SettingsPath}" />
                     <TextBlock Style="{StaticResource CardHint}"
-                               Text="Not here yet: Microsoft-account sign-in, automatic events-token refresh, Xbox app auto-launch, API server. Use the WPF app for those." />
+                               Text="Not here yet: Xbox app auto-launch, API server. Use the WPF app for those." />
                 </StackPanel>
                 <Button Grid.Column="1" Content="Open settings folder" VerticalAlignment="Center"
                         Command="{x:Bind ViewModel.OpenSettingsFolderCommand}" />
