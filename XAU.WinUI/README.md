@@ -53,5 +53,6 @@ dotnet publish XAU.WinUI -c Release
 - [x] Stats: profile header (gamerpic, gamerscore, tier, followers) plus library totals and a platform breakdown computed from the shared title history. WPF never implemented its Stats page (blank grid), so this is new.
 - [x] Auto-spoofer: with the Settings toggle on, opening a game on the Achievements page starts a background spoof of it and re-targets as you open other games; a manual spoof always keeps priority. Status shows as "Auto-spoofing …" on the Spoofer page.
 - [ ] Microsoft-account (OAuth) sign-in, which needs a WinUI WebView2 `IWebUI` (deprioritised — OAuth presence has limitations)
+- [x] Title-search database: the game pickers also search the full Xbox catalog (Documents\XAU\TitleSearch\xbox_games.db, downloaded/updated from GitHub by SHA), so you can pick titles you've never played, tagged "catalog".
 - [ ] Automatic events-token refresh (WPF's "auto grab"), automatic Events data update check on startup
-- [ ] Info, Debug pages, HTTP server, title-search database
+- [ ] Info, Debug pages (HTTP server intentionally skipped)

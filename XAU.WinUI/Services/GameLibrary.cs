@@ -2,10 +2,13 @@ using XAU.Util.Logging;
 
 namespace XAU.WinUI.Services;
 
-/// <summary>A game from the signed-in account's title history.</summary>
-public sealed record GameChoice(string Name, string TitleId)
+/// <summary>A game offered in a picker: from the account's history, or the full catalog.</summary>
+public sealed record GameChoice(string Name, string TitleId, bool FromCatalog = false)
 {
     public override string ToString() => Name;
+
+    /// <summary>The second line in the picker: the title ID, tagged when it's a catalog hit.</summary>
+    public string Hint => FromCatalog ? $"{TitleId}  ·  catalog" : TitleId;
 }
 
 /// <summary>

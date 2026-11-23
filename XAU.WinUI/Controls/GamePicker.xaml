@@ -17,7 +17,7 @@
             <DataTemplate x:DataType="services:GameChoice">
                 <StackPanel Padding="0,4">
                     <TextBlock Text="{x:Bind Name}" />
-                    <TextBlock Text="{x:Bind TitleId}"
+                    <TextBlock Text="{x:Bind Hint}"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
