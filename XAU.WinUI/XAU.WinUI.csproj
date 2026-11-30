@@ -65,4 +65,20 @@
     <Content Include="..\XAU\cirno.ico" Link="Assets\cirno.ico" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!--
+    dotnet publish for an unpackaged WinUI 3 app drops the app's own PRI file
+    ($(AssemblyName).pri). That PRI is the merged resource index - it's what makes
+    XamlControlsResources and the theme resources (CaptionTextBlockStyle, the
+    ThemeResource brushes, ...) resolvable at runtime. Without it the app starts,
+    constructs MainWindow, then throws XamlParseException and dies. The build output
+    has the PRI; copy it into the publish folder so published/installed builds run.
+    (microsoft/WindowsAppSDK publish quirk.)
+  -->
+  <Target Name="CopyAppPriToPublish" AfterTargets="Publish"
+          Condition="Exists('$(OutDir)$(AssemblyName).pri')">
+    <Copy SourceFiles="$(OutDir)$(AssemblyName).pri"
+          DestinationFolder="$(PublishDir)"
+          SkipUnchangedFiles="false" />
+  </Target>
+
 </Project>
