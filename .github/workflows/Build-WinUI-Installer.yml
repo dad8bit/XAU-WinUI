@@ -1,0 +1,45 @@
+name: Build WinUI Installer
+
+# Manual only. This never runs on push and never creates a GitHub release, so it
+# can't ship to real users on its own - it just builds the installer + zip and
+# attaches them as workflow artifacts for you to download. The real-user release
+# pipeline (Build-Release.yml) is the WPF app and is untouched by this.
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: Build configuration
+        type: choice
+        options: [Release, Debug]
+        default: Release
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer + zip
+        shell: pwsh
+        run: >-
+          ./XAU.WinUI/Packaging/build-installer.ps1
+          -Configuration ${{ inputs.configuration }}
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: XAU.WinUI-installer
+          path: dist/*
+          if-no-files-found: error

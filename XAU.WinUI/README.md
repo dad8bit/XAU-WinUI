@@ -23,6 +23,34 @@ To get a self-contained folder you can copy anywhere, publish a Release build:
 dotnet publish XAU.WinUI -c Release
 ```
 
+## Packaging an installer
+
+The app is unpackaged and self-contained (no MSIX, no certificate), so distributing it
+is a matter of laying that publish folder down and making a shortcut. `Packaging\build-installer.ps1`
+does the whole thing:
+
+```powershell
+# Publishes Release, then writes dist\XAU.WinUI-<ver>-win-x64.zip
+# and (if Inno Setup is installed) dist\XAU.WinUI-Setup-<ver>.exe
+XAU.WinUI\Packaging\build-installer.ps1
+```
+
+- The version comes from `<Version>` in `XAU.WinUI.csproj`.
+- The **zip** is the publish folder as-is: unzip and run `XAU.WinUI.exe`.
+- The **installer** (`Packaging\XAU.WinUI.iss`) is a per-user install - no admin needed,
+  a Start Menu shortcut, an optional desktop icon, and a clean uninstaller. The app still
+  runs `asInvoker` and only asks for elevation at runtime when it needs it (events-token
+  capture).
+- Inno Setup supplies the `ISCC.exe` compiler: `winget install JRSoftware.InnoSetup`
+  (or `choco install innosetup -y`). Without it the script still produces the zip.
+- Everything lands in the repo-root `dist\` folder, which is gitignored.
+
+There's also a **manual** GitHub Actions workflow (`Build WinUI Installer`,
+`workflow_dispatch` only) that runs the same script on a Windows runner and uploads the
+installer + zip as artifacts. It never runs on push and never creates a release, so it
+can't ship to users on its own; the real-user release pipeline is the WPF app's
+`Build-Release.yml`, which this doesn't touch.
+
 ## How it's put together
 
 - **The core is shared, not copied.** The models, Xbox REST client, token scanner, presence spoofer, memory reader and XboxAuthNet are compiled straight from `..\XAU` as linked files. Those files are unchanged, so upstream merges still apply cleanly.
