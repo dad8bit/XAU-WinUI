@@ -64,7 +64,7 @@ public sealed partial class AchievementItem : ObservableObject
 
     /// <summary>Unlock date for the table's Unlock column; empty while locked.</summary>
     public string UnlockedDateText => IsUnlocked
-        ? UnlockedAt is { } at ? at.ToLocalTime().ToString("d") : "Unlocked"
+        ? UnlockedAt is { } at ? at.ToLocalTime().ToString("d") + " " + at.ToLocalTime().ToString("HH:mm") : "Unlocked"
         : string.Empty;
 
     public string StateText => IsUnlocked
