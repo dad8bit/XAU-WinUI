@@ -23,6 +23,11 @@ public sealed partial class AchievementItem : ObservableObject
 
     public bool HasRarity => !double.IsNaN(RarityPercent);
 
+    /// <summary>Xbox's rarity bucket, e.g. "Rare"; empty when not reported.</summary>
+    public string RarityCategory { get; init; } = string.Empty;
+
+    public string RarityPercentText => HasRarity ? $"{RarityPercent:0.#}%" : "—";
+
     public Uri Icon { get; init; } = Placeholder;
     public bool IsSecret { get; init; }
 
@@ -40,11 +45,11 @@ public sealed partial class AchievementItem : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanUnlock))]
     [NotifyPropertyChangedFor(nameof(IsLocked))]
-    [NotifyPropertyChangedFor(nameof(StateText))]
+    [NotifyPropertyChangedFor(nameof(StateText), nameof(UnlockedDateText))]
     public partial bool IsUnlocked { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StateText))]
+    [NotifyPropertyChangedFor(nameof(StateText), nameof(UnlockedDateText))]
     public partial DateTime? UnlockedAt { get; set; }
 
     [ObservableProperty]
@@ -56,6 +61,11 @@ public sealed partial class AchievementItem : ObservableObject
     public bool IsLocked => !IsUnlocked;
 
     public string GamerscoreText => $"{Gamerscore} G";
+
+    /// <summary>Unlock date for the table's Unlock column; empty while locked.</summary>
+    public string UnlockedDateText => IsUnlocked
+        ? UnlockedAt is { } at ? at.ToLocalTime().ToString("d") : "Unlocked"
+        : string.Empty;
 
     public string StateText => IsUnlocked
         ? UnlockedAt is { } at ? $"Unlocked {at.ToLocalTime():g}" : "Unlocked"
@@ -142,9 +152,32 @@ public sealed partial class AchievementsViewModel : ObservableObject
     [ObservableProperty]
     public partial int FilterIndex { get; set; }
 
-    /// <summary>0 = default order, 1 = rarest first, 2 = most common first.</summary>
+    /// <summary>Table column the list is sorted by; <see cref="AchievementSortColumn.None"/> = Xbox's order.</summary>
     [ObservableProperty]
-    public partial int SortIndex { get; set; }
+    [NotifyPropertyChangedFor(nameof(TitleSortGlyph), nameof(RaritySortGlyph), nameof(PointsSortGlyph), nameof(UnlockSortGlyph))]
+    public partial AchievementSortColumn SortColumn { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TitleSortGlyph), nameof(RaritySortGlyph), nameof(PointsSortGlyph), nameof(UnlockSortGlyph))]
+    public partial bool SortDescending { get; set; }
+
+    // Header arrows: up = ascending, down = descending, empty = not sorted by this column.
+    public string TitleSortGlyph => SortGlyph(AchievementSortColumn.Title);
+    public string RaritySortGlyph => SortGlyph(AchievementSortColumn.Rarity);
+    public string PointsSortGlyph => SortGlyph(AchievementSortColumn.Points);
+    public string UnlockSortGlyph => SortGlyph(AchievementSortColumn.Unlock);
+
+    private string SortGlyph(AchievementSortColumn column) =>
+        SortColumn != column ? string.Empty : SortDescending ? "" : "";
+
+    /// <summary>A table header was clicked: sort by it, flip it, or go back to Xbox's order.</summary>
+    public void ToggleSort(AchievementSortColumn column)
+    {
+        var (next, descending) = AchievementSort.Toggle(SortColumn, SortDescending, column);
+        SortDescending = descending;
+        SortColumn = next;
+        ApplyFilter();
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotice))]
@@ -189,8 +222,6 @@ public sealed partial class AchievementsViewModel : ObservableObject
     partial void OnSearchTextChanged(string value) => ApplyFilter();
 
     partial void OnFilterIndexChanged(int value) => ApplyFilter();
-
-    partial void OnSortIndexChanged(int value) => ApplyFilter();
 
     /// <summary>Queues a title to load the next time the Achievements page is shown (from the Games page).</summary>
     public void RequestLoad(string titleId) => _pendingTitleId = titleId;
@@ -347,6 +378,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
                 Gamerscore = int.TryParse(reward?.value, out int gs) ? gs : 0,
                 Rarity = FormatRarity(a.rarity),
                 RarityPercent = RarityPercentOf(a.rarity),
+                RarityCategory = a.rarity?.currentCategory ?? string.Empty,
                 Icon = Uri.TryCreate(a.mediaAssets.FirstOrDefault()?.url, UriKind.Absolute, out var icon) ? icon : new Uri("ms-appx:///Assets/cirno.png"),
                 IsSecret = a.isSecret,
                 IsTitleBased = titleBased,
@@ -376,6 +408,7 @@ public sealed partial class AchievementsViewModel : ObservableObject
                 Gamerscore = a.gamerscore,
                 Rarity = FormatRarity(a.rarity),
                 RarityPercent = RarityPercentOf(a.rarity),
+                RarityCategory = a.rarity?.currentCategory ?? string.Empty,
                 IsSecret = a.isSecret,
                 IsTitleBased = false,
                 IsUnlocked = unlockedAt is not null,
@@ -491,13 +524,9 @@ public sealed partial class AchievementsViewModel : ObservableObject
             _ => true,
         });
 
-        // Rarity sort: rows with no reported rarity always sink to the bottom.
-        var wanted = SortIndex switch
-        {
-            1 => matched.OrderBy(a => a.HasRarity ? a.RarityPercent : double.MaxValue).ToList(),
-            2 => matched.OrderByDescending(a => a.HasRarity ? a.RarityPercent : double.MinValue).ToList(),
-            _ => matched.ToList(),
-        };
+        var wanted = AchievementSort.Order(matched,
+            a => new AchievementSortKey(a.Name, a.RarityPercent, a.Gamerscore, a.IsUnlocked, a.UnlockedAt),
+            SortColumn, SortDescending).ToList();
 
         if (wanted.SequenceEqual(Visible))
             return;

@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Compile Include="..\XAU.WinUI\Services\EventsLogic.cs" Link="Linked\EventsLogic.cs" />
+    <Compile Include="..\XAU.WinUI\Services\AchievementSort.cs" Link="Linked\AchievementSort.cs" />
   </ItemGroup>
 
 </Project>

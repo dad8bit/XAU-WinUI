@@ -88,6 +88,12 @@ public sealed partial class AchievementsPage : Page
         ViewModel.ShowNotice($"Starting the spoofer for {ViewModel.GameName}. You can see or stop it on the Spoofer page.", InfoBarSeverity.Informational);
     }
 
+    private void SortHeader_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string tag } && Enum.TryParse(tag, out AchievementSortColumn column))
+            ViewModel.ToggleSort(column);
+    }
+
     private void Notice_CloseButtonClick(InfoBar sender, object args)
     {
         ViewModel.Notice = string.Empty;
