@@ -105,8 +105,12 @@
                             </Grid>
                         </Border>
 
+                        <!-- GridView sizes every tile from the first one, so a two-line title would
+                             push the progress row out of a one-line-sized tile. Always reserve two
+                             lines (2 x 20px) so every tile is the same height. -->
                         <TextBlock Grid.Row="1" Text="{x:Bind Name}"
                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                   LineHeight="20" LineStackingStrategy="BlockLineHeight" Height="40"
                                    MaxLines="2" TextWrapping="WrapWholeWords" TextTrimming="CharacterEllipsis" />
 
                         <TextBlock Grid.Row="2" Style="{StaticResource CaptionTextBlockStyle}"
