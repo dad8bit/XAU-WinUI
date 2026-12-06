@@ -1,102 +1,115 @@
-# Xbox Achievement Unlocker
+# Xbox Achievement Unlocker — WinUI edition
 
-![GitHub contributors][contributors-badge]
-![GitHub forks][forks-badge]
-![GitHub stars][stars-badge]
-![GitHub issues][issues-badge]
-![GitHub release][release-badge]
+A WinUI 3 (Fluent, Windows 11) front end for Xbox Achievement Unlocker: unlock
+Microsoft/Xbox achievements, spoof play time, and browse your library, from a
+modern Windows app.
 
-[Join our Discord][discord-invite]
+> This is a personal fork. It is **not** meant to be merged back upstream — it's a
+> parallel project with its own WinUI interface. All the hard parts (the Xbox
+> token extraction, REST client, presence spoofer, events engine) are the original
+> authors' work; see [Credit & original work](#credit--original-work).
 
-Unlock achievements on Microsoft/Xbox games with ease. This tool is inspired by the functionality of Steam Achievements Manager and is completely free to use.
+## Credit & original work
 
-## Table of Contents
+Xbox Achievement Unlocker was created and is maintained by **Draff / ItsLogic** and
+the contributors of the **Fumo-Unlockers** community. This fork would not exist
+without their work, and it reuses their core unchanged.
 
-- [Xbox Achievement Unlocker](#xbox-achievement-unlocker)
-  - [Table of Contents](#table-of-contents)
-  - [About Xbox Achievement Unlocker](#about-xbox-achievement-unlocker)
-  - [How It Works](#how-it-works)
-  - [Requirements](#requirements)
-  - [Features](#features)
-  - [Screenshots](#screenshots)
-  - [Events Guide](#events-guide)
-  - [Usage Guide](#usage-guide)
-  - [Future Improvements](#future-improvements)
-  - [Join Our Discord Server](#join-our-discord-server)
-  - [License](#license)
-  - [Sponsors](#sponsors)
-    - [ziqnr](#ziqnr)
+- Original project: <https://github.com/ItsLogic/Xbox-Achievement-Unlocker>
+- Current upstream: <https://github.com/Fumo-Unlockers/Xbox-Achievement-Unlocker>
+- Author: [ItsLogic](https://github.com/ItsLogic) (Draff)
+- Community & guides: [Discord](https://discord.gg/fCqM7287jG)
 
-## About Xbox Achievement Unlocker
+All of the achievement-unlocking logic, the Xbox networking, the token scanner, the
+presence spoofer and the events data in this repo come from that project. The WinUI
+app is only a new user interface on top of it. Please support and star the original.
 
-There are numerous paid services offering tools or services to unlock a full game's achievements on your account. Xbox Achievement Unlocker is a free alternative that doesn't randomly add gamerscore from arbitrary games or charge you to unlock a game's achievements.
+## What this fork adds
 
-## How It Works
+The original app ships a WPF interface (the [`XAU/`](./XAU) folder, kept here
+unchanged so upstream fixes still merge cleanly). This fork adds a second, separate
+front end in [`XAU.WinUI/`](./XAU.WinUI) — a WinUI 3 app — plus packaging to
+install it.
 
-Xbox Achievement Unlocker uses code from memory.dll to extract the user's XAuth token from one of the Xbox app processes. This token is then used to make web requests to Xbox servers, pulling information on achievements and informing the server which of these achievements have been unlocked.
+New in the WinUI edition:
+
+- A WinUI 3 Fluent shell (Mica, left navigation) instead of the WPF window.
+- Games library grid, Achievements, Spoofer, Stats, Info and Debug pages.
+- Sort achievements by rarity (rarest / most common first).
+- Full-catalog title search (pick a game you've never played).
+- Auto-spoofer and background events-token / data maintenance on startup.
+- Optional Microsoft-account (OAuth) sign-in, off by default.
+- A per-user installer and a self-contained zip (see [Packaging](#packaging)).
+
+## How it works
+
+Xbox Achievement Unlocker reads the user's **XAuth token** from a running Xbox app
+process (via memory scanning, the same approach as `memory.dll`), or optionally
+through a Microsoft-account OAuth login. That token is used to call Xbox REST APIs:
+to list a profile's games and achievements, to report achievements as unlocked
+(for "title-managed" games), to send game **events** that unlock event-based
+achievements, and to spoof presence / play time in a title.
+
+The core that does all of this is shared between the two front ends:
+
+- **`XAU/`** — the original WPF app and the shared core: models, the Xbox REST
+  client, the token scanner, the presence spoofer, the memory reader and the
+  XboxAuthNet auth library. These files are **unchanged** from upstream.
+- **`XAU.WinUI/`** — this fork's WinUI 3 app. It does **not** copy the core: it
+  compiles the same files from `XAU/` as linked sources, so an upstream update to
+  the core flows in with an ordinary merge. The few places the core reaches into
+  the WPF app are covered by small compatibility shims. See
+  [`XAU.WinUI/README.md`](./XAU.WinUI/README.md) for the full breakdown.
+
+Both apps share the same `settings.json` (in `Documents\XAU`) and the same Events
+data, so you can run either one.
 
 ## Requirements
 
-- [.NET 9 Desktop Runtime (Windows)](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
-- [New Xbox app](https://apps.microsoft.com/store/detail/xbox/9MV0B5HZVK9Z)
+- Windows 10 / 11 (x64)
+- [.NET 9 (Windows)](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
+- [The Xbox app](https://apps.microsoft.com/store/detail/xbox/9MV0B5HZVK9Z), signed in
+- Some features (the events-token capture) need administrator rights
 
-## Features
+## Build & run (WinUI)
 
-- Extract XAuth from Xbox app or use OAuth to login
-- Obtain a list of games from the user or any selected XUID
-- Unlock Achievements for any Title Managed game
-- Spoof time in any game
-- Automatic updates
-- Automatically spoof time in the currently viewed game
-- Search TA and use the Xbox API to get the titleID for any game with a store page
+Windows only — WinUI's XAML compiler doesn't run elsewhere.
 
-## Screenshots
+```powershell
+dotnet build XAU.WinUI -c Debug
+.\XAU.WinUI\bin\Debug\net9.0-windows10.0.19041.0\win-x64\XAU.WinUI.exe
+```
 
-Coming soon.
+The original WPF app still builds from the solution:
 
-## Events Guide
+```powershell
+dotnet build XAU.sln
+```
 
-See [Events](./Doc/Events.md) for details.
+## Packaging
 
-## Usage Guide
+The WinUI app is unpackaged and self-contained, so distributing it is a matter of
+laying the publish folder down and making a shortcut. One script does it all:
 
-See [Discord](https://discord.com/channels/1013602813093359657/1233193528553640017) for comprehensive guides by Xolara.
+```powershell
+# Writes dist\XAU.WinUI-<ver>-win-x64.zip and (with Inno Setup installed)
+# a per-user installer dist\XAU.WinUI-Setup-<ver>.exe
+XAU.WinUI\Packaging\build-installer.ps1
+```
 
-## Future Improvements
+The installer needs no administrator rights, adds a Start Menu shortcut and a clean
+uninstaller. See [`XAU.WinUI/README.md`](./XAU.WinUI/README.md#packaging-an-installer)
+for details.
 
-- Stats editor
-- Support for Event based stats
+## Events guide
 
-## Join Our Discord Server
-
-Feel free to join our [Discord server][discord-invite] for updates and discussions.
+See [Doc/Events.md](./Doc/Events.md) for how event-based achievements work.
 
 ## License
 
-The UI for this program was built on top of the WPF-UI Fluent template as of [this commit](https://github.com/lepoco/wpfui/tree/c8cd75f6f82414a52a94d2a55fe2a21dd5db83d7) which is MIT licensed. Any and all modifications and/or additions to this template are GNU GPL licensed. You can find a copy of the licenses [here][LICENSE] and [here][MIT-LICENSE].
-This tool uses the XboxAuthNet library which is also MIT licensed
-
-## Sponsors
-
-Thanks very much to all of my sponsors. Below are messages included as one of the sponsorship rewards
-
-### ziqnr
-
-"I have brain damage" - [ziqnr](https://github.com/ziqnr) 2024
-
-
-[contributors-badge]: https://img.shields.io/github/contributors/ItsLogic/Xbox-Achievement-Unlocker?style=for-the-badge
-[contributors-url]: https://github.com/ItsLogic/Xbox-Achievement-Unlocker/graphs/contributors
-[forks-badge]: https://img.shields.io/github/forks/ItsLogic/Xbox-Achievement-Unlocker?style=for-the-badge
-[forks-url]: https://github.com/ItsLogic/Xbox-Achievement-Unlocker/network/members
-[stars-badge]: https://img.shields.io/github/stars/ItsLogic/Xbox-Achievement-Unlocker?style=for-the-badge
-[stars-url]: https://github.com/ItsLogic/Xbox-Achievement-Unlocker/stargazers
-[issues-badge]: https://img.shields.io/github/issues/ItsLogic/Xbox-Achievement-Unlocker?style=for-the-badge
-[issues-url]: https://github.com/ItsLogic/Xbox-Achievement-Unlocker/issues
-[release-badge]: https://img.shields.io/github/v/release/ItsLogic/Xbox-Achievement-Unlocker?style=for-the-badge
-[release-url]: https://github.com/ItsLogic/Xbox-Achievement-Unlocker/releases
-[discord-id]: https://img.shields.io/discord/1013602813093359657?logo=discord&style=for-the-badge
-[discord-invite]: https://discord.gg/ugDvSw7cns
-[WPF-Commit]: https://github.com/lepoco/wpfui/tree/c8cd75f6f82414a52a94d2a55fe2a21dd5db83d7
-[LICENSE]:LICENSE
-[MIT-LICENSE]:LICENSE.MIT
+Unchanged from upstream. The UI of the original program was built on top of the
+WPF-UI Fluent template
+([this commit](https://github.com/lepoco/wpfui/tree/c8cd75f6f82414a52a94d2a55fe2a21dd5db83d7),
+MIT licensed). Modifications and additions are GNU GPL licensed; copies of the
+licenses are in [LICENSE](LICENSE) and [LICENSE.MIT](LICENSE.MIT). The tool uses the XboxAuthNet
+library, which is MIT licensed. This WinUI fork is distributed under the same terms.
