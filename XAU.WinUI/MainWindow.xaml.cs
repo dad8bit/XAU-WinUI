@@ -24,11 +24,42 @@ public sealed partial class MainWindow : Window
         string icon = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
         if (File.Exists(icon))
             AppWindow.SetIcon(icon);
-        AppWindow.Resize(new global::Windows.Graphics.SizeInt32(1200, 800));
+        SizeAndCenter();
 
         Closed += (_, _) => SpooferViewModel.Instance.StopOnExit();
 
         Nav.SelectedItem = Nav.MenuItems[0];
+    }
+
+    // Starting size in DIPs (scaled by the monitor's DPI), capped to a share of the work area.
+    private const double PreferredWidth = 1500, PreferredHeight = 960, MaxScreenShare = 0.9;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr hwnd);
+
+    /// <summary>
+    /// AppWindow sizes are physical pixels, so a fixed size looks tiny on high-DPI screens.
+    /// Scale the preferred size by the window's DPI, keep it within 90% of the monitor's
+    /// work area, and center it there.
+    /// </summary>
+    private void SizeAndCenter()
+    {
+        var hwnd = WinRT.Interop.WindowNative.GetWindowHandle(this);
+        uint dpi = GetDpiForWindow(hwnd);
+        double scale = dpi > 0 ? dpi / 96.0 : 1.0;
+
+        var work = Microsoft.UI.Windowing.DisplayArea
+            .GetFromWindowId(AppWindow.Id, Microsoft.UI.Windowing.DisplayAreaFallback.Nearest)
+            .WorkArea;
+
+        int width = (int)Math.Min(PreferredWidth * scale, work.Width * MaxScreenShare);
+        int height = (int)Math.Min(PreferredHeight * scale, work.Height * MaxScreenShare);
+
+        AppWindow.MoveAndResize(new global::Windows.Graphics.RectInt32(
+            work.X + (work.Width - width) / 2,
+            work.Y + (work.Height - height) / 2,
+            width,
+            height));
     }
 
     /// <summary>Switches to the Settings page, keeping the navigation selection in sync.</summary>
