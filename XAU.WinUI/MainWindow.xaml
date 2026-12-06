@@ -18,7 +18,7 @@
         <!-- Custom title bar (drag region) -->
         <Grid x:Name="AppTitleBar" Padding="16,0,0,0">
             <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                <Image Source="ms-appx:///Assets/cirno.png" Width="18" Height="18" />
+                <Image Source="ms-appx:///Assets/app.png" Width="18" Height="18" />
                 <TextBlock Text="Xbox Achievement Unlocker"
                            Style="{StaticResource CaptionTextBlockStyle}"
                            VerticalAlignment="Center" />

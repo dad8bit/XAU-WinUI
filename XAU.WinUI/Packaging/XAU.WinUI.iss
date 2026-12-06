@@ -56,7 +56,7 @@ Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 
-SetupIconFile={#PublishDir}\Assets\cirno.ico
+SetupIconFile={#PublishDir}\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExe}
 UninstallDisplayName={#MyAppName}
 

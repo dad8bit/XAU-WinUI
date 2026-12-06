@@ -21,7 +21,7 @@
     <RootNamespace>XAU.WinUI</RootNamespace>
     <AssemblyName>XAU.WinUI</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>..\XAU\cirno.ico</ApplicationIcon>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <Platforms>x64</Platforms>
     <PlatformTarget>x64</PlatformTarget>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -65,7 +65,9 @@
 
   <ItemGroup>
     <Content Include="..\XAU\Assets\cirno.png" Link="Assets\cirno.png" CopyToOutputDirectory="PreserveNewest" />
-    <Content Include="..\XAU\cirno.ico" Link="Assets\cirno.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- App icon (WinUI fork's own; the WPF app keeps cirno). cirno.png stays as the art placeholder. -->
+    <Content Include="Assets\app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\app.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!--

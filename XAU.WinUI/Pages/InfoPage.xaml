@@ -25,7 +25,7 @@
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <Image Source="ms-appx:///Assets/cirno.png" Width="64" Height="64" VerticalAlignment="Top" />
+                    <Image Source="ms-appx:///Assets/app.png" Width="64" Height="64" VerticalAlignment="Top" />
                     <StackPanel Grid.Column="1" Spacing="2">
                         <TextBlock Text="Xbox Achievement Unlocker" Style="{StaticResource SubtitleTextBlockStyle}" />
                         <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}">

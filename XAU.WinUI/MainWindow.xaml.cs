@@ -21,7 +21,7 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);
 
-        string icon = Path.Combine(AppContext.BaseDirectory, "Assets", "cirno.ico");
+        string icon = Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
         if (File.Exists(icon))
             AppWindow.SetIcon(icon);
         AppWindow.Resize(new global::Windows.Graphics.SizeInt32(1200, 800));
