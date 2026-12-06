@@ -7,7 +7,8 @@ namespace XAU.WinUI;
 
 public sealed partial class MainWindow : Window
 {
-    public static MainWindow? Current { get; private set; }
+    // Intentionally hides Window.Current (always null in WinUI 3 desktop apps).
+    public static new MainWindow? Current { get; private set; }
 
     public MainWindow()
     {

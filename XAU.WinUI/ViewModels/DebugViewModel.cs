@@ -29,14 +29,14 @@ public sealed partial class DebugViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasReport))]
-    private string _report = string.Empty;
+    public partial string Report { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private InfoBarSeverity _reportSeverity = InfoBarSeverity.Informational;
+    public partial InfoBarSeverity ReportSeverity { get; set; } = InfoBarSeverity.Informational;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     public bool IsIdle => !IsBusy;
 

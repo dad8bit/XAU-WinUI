@@ -26,7 +26,7 @@ namespace Memory
 
             byte[] memoryNormal = new byte[length];
             UIntPtr theCode = GetCode(code, file);
-            if (theCode == null || theCode == UIntPtr.Zero || theCode.ToUInt64() < 0x10000)
+            if (theCode == UIntPtr.Zero || theCode.ToUInt64() < 0x10000)
                 return "";
 
             if (ReadProcessMemory(mProc.Handle, theCode, memoryNormal, (UIntPtr)length, IntPtr.Zero))

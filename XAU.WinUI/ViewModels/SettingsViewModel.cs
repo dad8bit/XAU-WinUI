@@ -23,17 +23,17 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     private static XAUSettings S => SettingsStore.Settings;
 
-    [ObservableProperty] private bool _unlockAllEnabled;
-    [ObservableProperty] private bool _fakeSignatureEnabled;
-    [ObservableProperty] private bool _autoSpooferEnabled;
-    [ObservableProperty] private bool _oAuthLoginEnabled;
-    [ObservableProperty] private bool _regionOverride;
-    [ObservableProperty] private bool _privacyMode;
-    [ObservableProperty] private bool _enableDiagnosticsLog;
+    [ObservableProperty] public partial bool UnlockAllEnabled { get; set; }
+    [ObservableProperty] public partial bool FakeSignatureEnabled { get; set; }
+    [ObservableProperty] public partial bool AutoSpooferEnabled { get; set; }
+    [ObservableProperty] public partial bool OAuthLoginEnabled { get; set; }
+    [ObservableProperty] public partial bool RegionOverride { get; set; }
+    [ObservableProperty] public partial bool PrivacyMode { get; set; }
+    [ObservableProperty] public partial bool EnableDiagnosticsLog { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
-    private string _error = string.Empty;
+    public partial string Error { get; set; } = string.Empty;
 
     public bool HasError => !string.IsNullOrEmpty(Error);
 
@@ -58,7 +58,7 @@ public sealed partial class SettingsViewModel : ObservableObject
             Error = problem;
     }
 
-    [ObservableProperty] private bool _autoGrabEventsToken;
+    [ObservableProperty] public partial bool AutoGrabEventsToken { get; set; }
 
     partial void OnAutoGrabEventsTokenChanged(bool value) =>
         Apply(nameof(XAUSettings.AutoGrabEventsToken), () =>
@@ -68,11 +68,11 @@ public sealed partial class SettingsViewModel : ObservableObject
                 EventsToken.CheckAutoGrabNow();
         });
 
-    [ObservableProperty] private string _eventsDataStatus = string.Empty;
+    [ObservableProperty] public partial string EventsDataStatus { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasEventsDataMessage))]
-    private string _eventsDataMessage = string.Empty;
+    public partial string EventsDataMessage { get; set; } = string.Empty;
 
     public bool HasEventsDataMessage => !string.IsNullOrEmpty(EventsDataMessage);
 

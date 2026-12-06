@@ -33,26 +33,26 @@ public sealed partial class Session : ObservableObject
     public void ResetApi() => _api = null;
 
     [ObservableProperty]
-    private string _xauth = string.Empty;
+    public partial string Xauth { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShownXuid))]
-    private string _xuid = string.Empty;
+    public partial string Xuid { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShownGamertag))]
-    private string _gamertag = string.Empty;
+    public partial string Gamertag { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsSignedOut))]
-    private bool _isSignedIn;
+    public partial bool IsSignedIn { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    private bool _isBusy;
+    public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
-    private string _status = "Not signed in. Open the Xbox app, sign in there, then press Sign in.";
+    public partial string Status { get; set; } = "Not signed in. Open the Xbox app, sign in there, then press Sign in.";
 
     public bool IsSignedOut => !IsSignedIn;
 

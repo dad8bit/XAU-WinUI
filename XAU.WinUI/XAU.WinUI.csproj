@@ -29,6 +29,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- CommunityToolkit.Mvvm 8.4 needs preview for [ObservableProperty] on partial properties,
+         the form WinUI/CsWinRT can marshal (fields trigger MVVMTK0045). -->
+    <LangVersion>preview</LangVersion>
 
     <!-- Unpackaged, self-contained: a plain folder with an .exe, no MSIX, no certificate. -->
     <WindowsPackageType>None</WindowsPackageType>
@@ -38,7 +41,7 @@
     <!-- The linked core predates nullable-clean code; keep its warnings out of our way. -->
     <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS8629;NU1603</NoWarn>
 
-    <Version>26.11.11</Version>
+    <Version>26.12.6</Version>
   </PropertyGroup>
 
   <ItemGroup>

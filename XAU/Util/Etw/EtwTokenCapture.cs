@@ -211,8 +211,10 @@ namespace XAU.Util.Etw
                 {
                     using var fs2 = new FileStream(EtwEtlPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
                     byte[] allBytes = new byte[fs2.Length];
-                    fs2.Read(allBytes, 0, allBytes.Length);
-                    string stripped = StripNullBytes(allBytes, allBytes.Length);
+                    // The trace is opened with FileShare.ReadWrite and may change under us:
+                    // read until full or EOF and only use the bytes actually read.
+                    int read = fs2.ReadAtLeast(allBytes, allBytes.Length, throwOnEndOfStream: false);
+                    string stripped = StripNullBytes(allBytes, read);
 
                     string marker = "x:XBL3.0 x=";
                     int idx = 0;

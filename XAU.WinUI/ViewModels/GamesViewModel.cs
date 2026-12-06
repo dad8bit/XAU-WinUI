@@ -85,23 +85,23 @@ public sealed partial class GamesViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _filterIndex;
+    public partial int FilterIndex { get; set; }
 
     [ObservableProperty]
-    private string _countText = string.Empty;
+    public partial string CountText { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotice))]
-    private string _notice = string.Empty;
+    public partial string Notice { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private InfoBarSeverity _noticeSeverity = InfoBarSeverity.Informational;
+    public partial InfoBarSeverity NoticeSeverity { get; set; } = InfoBarSeverity.Informational;
 
     public bool IsIdle => !IsLoading;
 

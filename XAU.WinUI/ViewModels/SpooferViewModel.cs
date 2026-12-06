@@ -43,29 +43,29 @@ public sealed partial class SpooferViewModel : ObservableObject
     private static Session Session => Session.Current;
 
     [ObservableProperty]
-    private string _titleIdInput = string.Empty;
+    public partial string TitleIdInput { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ButtonText))]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    private bool _isRunning;
+    public partial bool IsRunning { get; set; }
 
     [ObservableProperty]
-    private string _statusText = "Spoofing not started";
+    public partial string StatusText { get; set; } = "Spoofing not started";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasError))]
-    private string _errorMessage = string.Empty;
+    public partial string ErrorMessage { get; set; } = string.Empty;
 
-    [ObservableProperty] private string _gameName = string.Empty;
-    [ObservableProperty] private string _gameTitleId = string.Empty;
-    [ObservableProperty] private string _gamePfn = string.Empty;
-    [ObservableProperty] private string _gameType = string.Empty;
-    [ObservableProperty] private string _gamePass = string.Empty;
-    [ObservableProperty] private string _gameDevices = string.Empty;
-    [ObservableProperty] private string _gameGamerscore = string.Empty;
-    [ObservableProperty] private string _gameTimePlayed = string.Empty;
-    [ObservableProperty] private Uri _gameImage = PlaceholderImage;
+    [ObservableProperty] public partial string GameName { get; set; } = string.Empty;
+    [ObservableProperty] public partial string GameTitleId { get; set; } = string.Empty;
+    [ObservableProperty] public partial string GamePfn { get; set; } = string.Empty;
+    [ObservableProperty] public partial string GameType { get; set; } = string.Empty;
+    [ObservableProperty] public partial string GamePass { get; set; } = string.Empty;
+    [ObservableProperty] public partial string GameDevices { get; set; } = string.Empty;
+    [ObservableProperty] public partial string GameGamerscore { get; set; } = string.Empty;
+    [ObservableProperty] public partial string GameTimePlayed { get; set; } = string.Empty;
+    [ObservableProperty] public partial Uri GameImage { get; set; } = PlaceholderImage;
 
     public string ButtonText => IsRunning ? "Stop spoofing" : "Start spoofing";
 

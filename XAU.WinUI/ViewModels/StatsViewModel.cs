@@ -43,35 +43,35 @@ public sealed partial class StatsViewModel : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotice))]
-    private string _notice = string.Empty;
+    public partial string Notice { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private InfoBarSeverity _noticeSeverity = InfoBarSeverity.Informational;
+    public partial InfoBarSeverity NoticeSeverity { get; set; } = InfoBarSeverity.Informational;
 
     [ObservableProperty]
-    private Uri _gamerpic = Placeholder;
+    public partial Uri Gamerpic { get; set; } = Placeholder;
 
     [ObservableProperty]
-    private string _gamertag = string.Empty;
+    public partial string Gamertag { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _gamerscore = string.Empty;
+    public partial string Gamerscore { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAccountLine))]
-    private string _accountLine = string.Empty;
+    public partial string AccountLine { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBio))]
-    private string _bio = string.Empty;
+    public partial string Bio { get; set; } = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasProfile))]
-    private bool _profileLoaded;
+    public partial bool ProfileLoaded { get; set; }
 
     public bool IsIdle => !IsLoading;
     public bool HasNotice => !string.IsNullOrEmpty(Notice);

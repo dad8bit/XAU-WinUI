@@ -41,15 +41,15 @@ public sealed partial class AchievementItem : ObservableObject
     [NotifyPropertyChangedFor(nameof(CanUnlock))]
     [NotifyPropertyChangedFor(nameof(IsLocked))]
     [NotifyPropertyChangedFor(nameof(StateText))]
-    private bool _isUnlocked;
+    public partial bool IsUnlocked { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(StateText))]
-    private DateTime? _unlockedAt;
+    public partial DateTime? UnlockedAt { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanUnlock))]
-    private bool _isWorking;
+    public partial bool IsWorking { get; set; }
 
     public bool CanUnlock => !IsUnlocked && (IsTitleBased || IsEventUnlockable) && !IsWorking;
 
@@ -116,51 +116,51 @@ public sealed partial class AchievementsViewModel : ObservableObject
     public ObservableCollection<AchievementItem> Visible { get; } = new();
 
     [ObservableProperty]
-    private string _titleId = string.Empty;
+    public partial string TitleId { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private string _gameName = "No game loaded";
+    public partial string GameName { get; set; } = "No game loaded";
 
     [ObservableProperty]
-    private string _summary = "Pick a game to see its achievements.";
+    public partial string Summary { get; set; } = "Pick a game to see its achievements.";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
-    private bool _isLoading;
+    public partial bool IsLoading { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanUnlockAll))]
-    private bool _isTitleBased;
+    public partial bool IsTitleBased { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanUnlockAll))]
-    private bool _isUnlockingAll;
+    public partial bool IsUnlockingAll { get; set; }
 
     [ObservableProperty]
-    private string _searchText = string.Empty;
+    public partial string SearchText { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private int _filterIndex;
+    public partial int FilterIndex { get; set; }
 
     /// <summary>0 = default order, 1 = rarest first, 2 = most common first.</summary>
     [ObservableProperty]
-    private int _sortIndex;
+    public partial int SortIndex { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNotice))]
-    private string _notice = string.Empty;
+    public partial string Notice { get; set; } = string.Empty;
 
     [ObservableProperty]
-    private InfoBarSeverity _noticeSeverity = InfoBarSeverity.Informational;
+    public partial InfoBarSeverity NoticeSeverity { get; set; } = InfoBarSeverity.Informational;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNoticeAction))]
     [NotifyPropertyChangedFor(nameof(NoticeActionText))]
-    private NoticeAction _noticeAction;
+    public partial NoticeAction NoticeAction { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRunNoticeAction))]
-    private bool _isDownloadingEventsData;
+    public partial bool IsDownloadingEventsData { get; set; }
 
     public bool HasNoticeAction => NoticeAction != NoticeAction.None;
 

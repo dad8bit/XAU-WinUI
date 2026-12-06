@@ -83,11 +83,11 @@ public sealed partial class EventsTokenService : ObservableObject
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanRefresh))]
-    private bool _isRefreshing;
+    public partial bool IsRefreshing { get; set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRefreshMessage))]
-    private string _refreshMessage = string.Empty;
+    public partial string RefreshMessage { get; set; } = string.Empty;
 
     public bool HasRefreshMessage => !string.IsNullOrEmpty(RefreshMessage);
 
@@ -316,7 +316,7 @@ public sealed partial class EventsTokenService : ObservableObject
     }
 
     [ObservableProperty]
-    private bool _isSolitaireMissing;
+    public partial bool IsSolitaireMissing { get; set; }
 
     /// <summary>Opens Solitaire's Microsoft Store page. Returns an error message, or null.</summary>
     public static string? OpenSolitaireInStore()
