@@ -41,7 +41,7 @@
     <!-- The linked core predates nullable-clean code; keep its warnings out of our way. -->
     <NoWarn>$(NoWarn);CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS8629;NU1603</NoWarn>
 
-    <Version>26.12.6</Version>
+    <Version>26.12.7</Version>
   </PropertyGroup>
 
   <ItemGroup>
